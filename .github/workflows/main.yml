@@ -5,6 +5,9 @@ on:
     branches: [ "main", "master" ]
   workflow_dispatch:
 
+env:
+  APP_NAME: "Lịch Miền Tây"
+
 jobs:
   build-apk:
     runs-on: ubuntu-latest
@@ -24,12 +27,14 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Tao khung du an Android WebView + Bridge Android ID that
+      - name: Tao du an Android + Ten App + Icon App
         run: |
           mkdir -p android-project/app/src/main/assets/www
+          mkdir -p android-project/app/src/main/res/mipmap-xxxhdpi
+          mkdir -p android-project/app/src/main/res/drawable
           mkdir -p android-project/app/src/main/java/vn/io/linhkienpinthapmuoi/lichmientay
 
-          # Tu dong tim va chep file Web (o thu muc goc hoac thu muc con)
+          # Chep file Web
           if [ -f "index.html" ]; then
             cp index.html android-project/app/src/main/assets/www/index.html
           elif [ -f "lich_van_nien_mien_tay/index.html" ]; then
@@ -39,6 +44,34 @@ jobs:
           fi
           [ -f "manifest.json" ] && cp manifest.json android-project/app/src/main/assets/www/
           [ -f "sw.js" ] && cp sw.js android-project/app/src/main/assets/www/
+
+          # Gan Icon App tu icon.png (hoac tao icon mac dinh neu chua co file)
+          if [ -f "icon.png" ]; then
+            cp icon.png android-project/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+            cp icon.png android-project/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png
+            ICON_REF="@mipmap/ic_launcher"
+            ROUND_ICON_REF="@mipmap/ic_launcher_round"
+          elif [ -f "lich_van_nien_mien_tay/icon.png" ]; then
+            cp lich_van_nien_mien_tay/icon.png android-project/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+            cp lich_van_nien_mien_tay/icon.png android-project/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png
+            ICON_REF="@mipmap/ic_launcher"
+            ROUND_ICON_REF="@mipmap/ic_launcher_round"
+          else
+            cat << 'EOF' > android-project/app/src/main/res/drawable/ic_launcher.xml
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="108dp"
+              android:height="108dp"
+              android:viewportWidth="108"
+              android:viewportHeight="108">
+              <path android:fillColor="#166534" android:pathData="M0,0h108v108h-108z"/>
+              <path android:fillColor="#FFFFFF" android:pathData="M22,36h64v50h-64z"/>
+              <path android:fillColor="#DC2626" android:pathData="M22,22h64v16h-64z"/>
+              <path android:fillColor="#166534" android:pathData="M48,48h12v26h-12z"/>
+          </vector>
+          EOF
+            ICON_REF="@drawable/ic_launcher"
+            ROUND_ICON_REF="@drawable/ic_launcher"
+          fi
 
           cat << 'EOF' > android-project/settings.gradle
           pluginManagement {
@@ -91,13 +124,15 @@ jobs:
           }
           EOF
 
-          cat << 'EOF' > android-project/app/src/main/AndroidManifest.xml
+          cat << EOF > android-project/app/src/main/AndroidManifest.xml
           <?xml version="1.0" encoding="utf-8"?>
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
               <uses-permission android:name="android.permission.INTERNET" />
               <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
               <application
-                  android:label="Lịch Vạn Niên Miền Tây"
+                  android:label="${APP_NAME}"
+                  android:icon="${ICON_REF}"
+                  android:roundIcon="${ROUND_ICON_REF}"
                   android:usesCleartextTraffic="true"
                   android:theme="@android:style/Theme.DeviceDefault.Light.NoActionBar">
                   <activity
@@ -158,7 +193,7 @@ jobs:
                       public void pinWidget(String widgetId) {
                           runOnUiThread(() -> Toast.makeText(
                               MainActivity.this,
-                              "Giữ lâu màn hình chính → Tiện ích → Lịch Vạn Niên Miền Tây (" + widgetId + ")",
+                              "Giữ lâu màn hình chính → Tiện ích → Lịch Miền Tây (" + widgetId + ")",
                               Toast.LENGTH_LONG).show());
                       }
                   }, "Android");
@@ -185,5 +220,5 @@ jobs:
       - name: Xuat file APK de tai ve
         uses: actions/upload-artifact@v4
         with:
-          name: LichVanNienMienTay-v2.6.0-APK
+          name: LichMienTay-v2.6.0-APK
           path: android-project/app/build/outputs/apk/debug/app-debug.apk
