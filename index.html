@@ -1,0 +1,2256 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#166534">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Lịch Vạn Niên Miền Tây v2.6.0</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root {
+  --bg: #f4f7f2;
+  --card: #ffffff;
+  --green: #166534;
+  --green-mid: #15803d;
+  --green-soft: #e6f4ea;
+  --green-border: #86efac;
+  --text: #111827;
+  --muted: #6b7280;
+  --border: #e5e7eb;
+  --red: #dc2626;
+  --amber: #d97706;
+  --blue: #0284c7;
+  --radius: 18px;
+  --shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+  --font-scale: 1;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: calc(14px * var(--font-scale));
+  line-height: 1.45;
+  overscroll-behavior-y: none;
+}
+body {
+  max-width: 480px;
+  margin: 0 auto;
+  min-height: 100vh;
+  padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+  position: relative;
+}
+.topbar {
+  position: sticky; top: 0; z-index: 40;
+  background: rgba(244, 247, 242, 0.94);
+  backdrop-filter: blur(10px);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 14px;
+  border-bottom: 1px solid rgba(22, 101, 52, 0.08);
+}
+.topbar-title {
+  font-size: calc(17px * var(--font-scale));
+  font-weight: 800; color: var(--green);
+  display: flex; align-items: center; gap: 6px;
+}
+.topbar-actions { display: flex; align-items: center; gap: 6px; }
+.btn-chip {
+  border: 1px solid var(--border); background: #fff; color: var(--text);
+  border-radius: 999px; padding: 5px 11px;
+  font-size: calc(12px * var(--font-scale)); font-weight: 700;
+  cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+}
+.btn-chip.green { background: var(--green); color: #fff; border-color: var(--green); }
+.main-wrap { padding: 10px 12px 18px; }
+.card {
+  background: var(--card); border-radius: var(--radius);
+  box-shadow: var(--shadow); padding: 14px; margin-bottom: 12px;
+  border: 1px solid rgba(15, 23, 42, 0.04);
+}
+/* HERO CALENDAR CARD */
+.hero-card { padding: 0; overflow: hidden; }
+.hero-photo-wrap {
+  position: relative; height: 218px; width: 100%; overflow: hidden;
+  background: linear-gradient(135deg, #1b4332 0%, #2d6a4f 48%, #52b788 100%);
+}
+.hero-photo-wrap img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+}
+.hero-photo-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(0,0,0,0.12) 0%, rgba(0,0,0,0.04) 55%, rgba(0,0,0,0.34) 100%);
+  pointer-events: none;
+}
+.hero-nav-arrows {
+  position: absolute; top: 10px; left: 10px; right: 10px;
+  display: flex; justify-content: space-between; align-items: center; z-index: 4;
+}
+.hero-arrow-btn {
+  width: 30px; height: 30px; border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.65);
+  background: rgba(0,0,0,0.22); color: #fff;
+  font-size: 15px; font-weight: 800; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  backdrop-filter: blur(4px);
+}
+.hero-month-pill {
+  border: 1px solid rgba(255,255,255,0.65);
+  background: rgba(0,0,0,0.22); color: #fff;
+  border-radius: 999px; padding: 3px 10px;
+  font-size: calc(11.5px * var(--font-scale)); font-weight: 700;
+  cursor: pointer; backdrop-filter: blur(4px);
+}
+.hero-big-day {
+  position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+  font-size: 86px; font-weight: 900; line-height: 1;
+  color: #166534;
+  -webkit-text-stroke: 3px #ffffff;
+  text-shadow: 0 4px 12px rgba(0,0,0,0.35);
+  z-index: 3; user-select: none;
+}
+.hero-big-day.sunday { color: #dc2626; }
+/* 2 COMPACT TRANSPARENT PILLS AT BOTTOM EDGE */
+.hero-bottom-bar {
+  position: absolute; left: 8px; right: 8px; bottom: 7px; z-index: 5;
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+}
+.hero-pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.18);
+  border: 0.8px solid rgba(255, 255, 255, 0.78);
+  color: #ffffff;
+  font-size: 9.8px; font-weight: 700; line-height: 1.3;
+  letter-spacing: 0.1px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  max-width: 64%;
+  cursor: pointer;
+  backdrop-filter: blur(3px);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+}
+.hero-pill-weather { max-width: 35%; flex-shrink: 0; }
+.hero-body { padding: 12px 14px 14px; }
+.daily-quote {
+  text-align: center; font-style: italic; color: #374151;
+  font-size: calc(13px * var(--font-scale)); margin: 0 0 10px;
+}
+.weekday-ribbon-wrap { display: flex; justify-content: center; margin-bottom: 12px; }
+.weekday-ribbon {
+  background: var(--green); color: #fff;
+  font-weight: 800; font-size: calc(14px * var(--font-scale));
+  letter-spacing: 0.8px; padding: 6px 30px;
+  clip-path: polygon(0 0, 100% 0, 94% 50%, 100% 100%, 0 100%, 6% 50%);
+  text-transform: uppercase;
+}
+.calendar-3col {
+  display: grid; grid-template-columns: 1.08fr 0.92fr 1.08fr;
+  gap: 8px; align-items: start;
+  padding-bottom: 12px; border-bottom: 1px solid var(--border);
+}
+.canchi-list { display: flex; flex-direction: column; gap: 6px; }
+.canchi-item { display: flex; align-items: center; gap: 6px; }
+.cc-dot {
+  width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0;
+  color: #fff; font-size: 11px; font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+}
+.cc-y { background: #b91c1c; }
+.cc-m { background: #c2410c; }
+.cc-d { background: #15803d; }
+.cc-h { background: #334155; }
+.cc-text {
+  font-size: calc(11.5px * var(--font-scale)); font-weight: 800;
+  line-height: 1.2; text-transform: uppercase; color: #1f2937;
+}
+.lunar-center { text-align: center; padding: 0 2px; }
+.lunar-lbl {
+  color: #b91c1c; font-weight: 800;
+  font-size: calc(11px * var(--font-scale)); letter-spacing: 0.5px;
+}
+.lunar-day-num {
+  font-size: calc(44px * var(--font-scale)); font-weight: 900;
+  color: var(--green); line-height: 1.05; margin: 2px 0;
+}
+.lunar-month-txt {
+  font-size: calc(12px * var(--font-scale)); font-weight: 800;
+  color: #1f2937; text-transform: uppercase; line-height: 1.25;
+}
+.lunar-size-txt { font-size: calc(11px * var(--font-scale)); color: var(--muted); }
+.right-info { font-size: calc(11.5px * var(--font-scale)); line-height: 1.38; }
+.right-info-title { color: var(--green); font-weight: 800; margin-bottom: 3px; }
+.right-info-hours { font-weight: 700; color: #111827; margin-bottom: 6px; }
+.right-info-meta { color: #374151; }
+.hero-footer-row {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-top: 12px; gap: 8px;
+}
+.star-pill {
+  background: var(--green); color: #fff;
+  padding: 7px 14px; border-radius: 999px;
+  font-size: calc(12px * var(--font-scale)); font-weight: 800;
+  text-transform: uppercase; letter-spacing: 0.3px;
+}
+.star-pill.hacdao { background: #64748b; }
+.detail-link {
+  border: none; background: transparent; color: #111827;
+  font-size: calc(13px * var(--font-scale)); font-weight: 800;
+  cursor: pointer; padding: 4px 6px;
+}
+/* ACCORDION CARDS */
+.acc-card {
+  background: var(--card); border-radius: 16px;
+  box-shadow: var(--shadow); margin-bottom: 10px;
+  overflow: hidden; border: 1px solid rgba(15, 23, 42, 0.04);
+}
+.acc-head {
+  width: 100%; border: none; background: #fff; text-align: left;
+  padding: 12px 14px; display: flex; align-items: center; gap: 11px;
+  cursor: pointer;
+}
+.acc-icon {
+  width: 38px; height: 38px; border-radius: 12px;
+  background: #f1f5f9; display: flex; align-items: center; justify-content: center;
+  font-size: 20px; flex-shrink: 0;
+}
+.acc-meta { flex: 1; min-width: 0; }
+.acc-title {
+  font-size: calc(14.5px * var(--font-scale)); font-weight: 800; color: #111827;
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+}
+.acc-sub {
+  font-size: calc(12px * var(--font-scale)); color: var(--muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px;
+}
+.acc-chevron {
+  font-size: 12px; color: #64748b; transition: transform 0.2s; flex-shrink: 0;
+}
+.acc-card.open .acc-chevron { transform: rotate(180deg); }
+.acc-body {
+  display: none; padding: 0 14px 14px;
+  border-top: 1px solid #f1f5f9;
+}
+.acc-card.open .acc-body { display: block; padding-top: 12px; }
+.pro-tag {
+  font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
+  background: #fef3c7; color: #92400e; border: 1px solid #fde68a;
+}
+.lock-box {
+  background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+  border: 1px dashed #f59e0b; border-radius: 14px;
+  padding: 14px; text-align: center;
+}
+.lock-box p { margin: 0 0 10px; font-size: calc(12.5px * var(--font-scale)); color: #78350f; }
+.btn-primary {
+  border: none; background: var(--green); color: #fff;
+  padding: 9px 14px; border-radius: 12px; font-weight: 800;
+  font-size: calc(13px * var(--font-scale)); cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+}
+.btn-outline {
+  border: 1px solid var(--border); background: #fff; color: #1f2937;
+  padding: 8px 12px; border-radius: 12px; font-weight: 700;
+  font-size: calc(12.5px * var(--font-scale)); cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+}
+.btn-outline.active {
+  background: var(--green-soft); border-color: var(--green); color: var(--green);
+}
+/* WEATHER & SOLAR & AGRI GRIDS */
+.metric-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
+.metric-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin: 10px 0; }
+.metric-box {
+  background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 9px;
+}
+.metric-lbl { font-size: calc(11px * var(--font-scale)); color: var(--muted); font-weight: 700; }
+.metric-val { font-size: calc(14.5px * var(--font-scale)); font-weight: 800; color: #0f172a; margin-top: 2px; }
+.metric-note { font-size: calc(10.5px * var(--font-scale)); color: #475569; margin-top: 2px; }
+.alert-box {
+  border-radius: 12px; padding: 10px 12px; margin: 8px 0;
+  font-size: calc(12.5px * var(--font-scale));
+}
+.alert-green { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; }
+.alert-amber { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; }
+.alert-red { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+.alert-blue { background: #f0f9ff; border: 1px solid #bae6fd; color: #075985; }
+.hourly-row {
+  display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; margin: 10px 0;
+}
+.hour-slot {
+  background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px;
+  padding: 6px 3px; text-align: center; font-size: calc(11px * var(--font-scale));
+}
+.hour-slot.rain-hi { background: #eff6ff; border-color: #60a5fa; }
+.subtabs { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+.subtab-btn {
+  flex: 1; min-width: 78px; border: 1px solid var(--border); background: #f8fafc;
+  color: #374151; border-radius: 10px; padding: 7px 8px;
+  font-size: calc(12px * var(--font-scale)); font-weight: 800; cursor: pointer;
+}
+.subtab-btn.active { background: var(--green); color: #fff; border-color: var(--green); }
+.chip-row { display: flex; gap: 5px; flex-wrap: wrap; margin: 8px 0; }
+.filter-chip {
+  border: 1px solid #cbd5e1; background: #fff; color: #334155;
+  border-radius: 999px; padding: 4px 10px;
+  font-size: calc(11.5px * var(--font-scale)); font-weight: 700; cursor: pointer;
+}
+.filter-chip.active { background: #166534; color: #fff; border-color: #166534; }
+.pest-card {
+  border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px;
+  margin-bottom: 8px; background: #fff;
+}
+.risk-badge {
+  font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
+}
+.risk-hi { background: #fee2e2; color: #991b1b; }
+.risk-md { background: #fef3c7; color: #92400e; }
+.risk-lo { background: #dcfce7; color: #166534; }
+.data-table {
+  width: 100%; border-collapse: collapse; margin: 8px 0;
+  font-size: calc(11.5px * var(--font-scale));
+}
+.data-table th, .data-table td {
+  border-bottom: 1px solid #e2e8f0; padding: 6px 4px; text-align: center;
+}
+.data-table th { background: #f1f5f9; color: #334155; font-weight: 800; }
+/* MONTH CALENDAR */
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-top: 8px; }
+.cal-dow {
+  text-align: center; font-size: calc(11.5px * var(--font-scale));
+  font-weight: 800; color: var(--muted); padding: 4px 0;
+}
+.cal-cell {
+  background: #f8fafc; border: 1px solid #e5e7eb; border-radius: 11px;
+  padding: 5px 3px; text-align: center; cursor: pointer; position: relative; min-height: 52px;
+}
+.cal-cell.empty { background: transparent; border: none; cursor: default; }
+.cal-cell.selected { background: var(--green); color: #fff; border-color: var(--green); }
+.cal-cell.today { border: 2px solid var(--green); }
+.cal-cell .s-day { font-size: calc(14px * var(--font-scale)); font-weight: 800; }
+.cal-cell .l-day { font-size: calc(10px * var(--font-scale)); opacity: 0.78; margin-top: 1px; }
+.cal-dot {
+  width: 5px; height: 5px; border-radius: 50%; margin: 2px auto 0;
+}
+.dot-good { background: #16a34a; }
+.dot-bad { background: #94a3b8; }
+.cal-cell.selected .dot-good { background: #bbf7d0; }
+/* SETTINGS & WIDGETS */
+.input-row { display: flex; gap: 8px; margin-top: 8px; }
+.text-input, .select-input {
+  width: 100%; border: 1px solid #cbd5e1; border-radius: 12px;
+  padding: 9px 11px; font-size: calc(13px * var(--font-scale));
+  background: #fff; color: var(--text); outline: none;
+}
+.text-input:focus, .select-input:focus { border-color: var(--green); }
+.widget-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 10px; }
+.widget-tile {
+  background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 14px;
+  padding: 12px; text-align: left; cursor: pointer;
+  transition: transform 0.12s, border-color 0.15s;
+}
+.widget-tile:active { transform: scale(0.97); }
+.widget-tile:hover { border-color: var(--green); }
+.widget-tile-name { font-size: calc(13.5px * var(--font-scale)); font-weight: 800; color: #0f172a; line-height: 1.28; }
+.widget-tile-size { font-size: calc(11.5px * var(--font-scale)); color: #64748b; margin-top: 4px; font-weight: 600; }
+/* CHANGELOG */
+.cl-item {
+  border-left: 2px solid #cbd5e1; padding-left: 12px; margin-bottom: 10px; position: relative;
+}
+.cl-item::before {
+  content: ""; width: 10px; height: 10px; border-radius: 50%;
+  background: var(--green); position: absolute; left: -6px; top: 5px;
+}
+.cl-head {
+  display: flex; justify-content: space-between; align-items: center;
+  cursor: pointer; font-weight: 800; font-size: calc(13px * var(--font-scale));
+}
+.cl-body { margin-top: 6px; font-size: calc(12px * var(--font-scale)); color: #374151; }
+.cl-body ul { margin: 4px 0 0; padding-left: 16px; }
+/* BOTTOM NAV */
+.bottom-nav {
+  position: fixed; bottom: 8px; left: 50%; transform: translateX(-50%);
+  width: calc(100% - 16px); max-width: 464px; z-index: 50;
+  background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(12px);
+  border-radius: 22px; box-shadow: 0 8px 26px rgba(15, 23, 42, 0.14);
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  display: grid; grid-template-columns: repeat(5, 1fr);
+  padding: 5px; gap: 3px;
+}
+.nav-btn {
+  border: none; background: transparent; border-radius: 16px;
+  padding: 6px 2px; cursor: pointer; position: relative;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  color: #374151; font-weight: 700; font-size: calc(10.5px * var(--font-scale));
+}
+.nav-btn .nav-ico { font-size: 19px; line-height: 1.1; }
+.nav-btn.active { background: var(--green); color: #fff; }
+.nav-lock {
+  position: absolute; top: 3px; right: 6px; font-size: 10px;
+}
+/* MODAL & TOAST */
+.modal-backdrop {
+  position: fixed; inset: 0; z-index: 80;
+  background: rgba(15, 23, 42, 0.56); backdrop-filter: blur(3px);
+  display: none; align-items: flex-end; justify-content: center; padding: 12px;
+}
+.modal-backdrop.show { display: flex; }
+.modal-sheet {
+  background: #fff; width: 100%; max-width: 460px; max-height: 86vh;
+  overflow-y: auto; border-radius: 22px; padding: 16px;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.25);
+}
+.modal-head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border);
+}
+.modal-title { font-size: calc(15.5px * var(--font-scale)); font-weight: 800; color: var(--green); }
+.modal-close {
+  border: none; background: #f1f5f9; width: 30px; height: 30px;
+  border-radius: 50%; font-size: 16px; cursor: pointer; font-weight: 800;
+}
+.toast {
+  position: fixed; bottom: 86px; left: 50%; transform: translateX(-50%) translateY(20px);
+  max-width: min(90vw, 390px); z-index: 99;
+  background: rgba(17, 24, 39, 0.94); color: #fff;
+  padding: 10px 15px; border-radius: 14px;
+  font-size: calc(12.5px * var(--font-scale)); font-weight: 600;
+  text-align: center; line-height: 1.4;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+  opacity: 0; pointer-events: none; transition: all 0.22s ease;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.spin { display: inline-block; animation: spinAnim 0.8s linear infinite; }
+@keyframes spinAnim { to { transform: rotate(360deg); } }
+.code-box {
+  background: #0f172a; color: #e2e8f0; border-radius: 12px;
+  padding: 10px; font-family: monospace; font-size: 11px;
+  overflow-x: auto; white-space: pre; line-height: 1.45; margin: 8px 0;
+}
+/* VIETNAM MAP WIDGET PREVIEW */
+.vn-widget-card {
+  border-radius: 24px; padding: 15px; color: #fff; position: relative; overflow: hidden;
+  background: linear-gradient(135deg, #c26a19 0%, #8b5414 38%, #2e7d5b 68%, #9b518b 86%, #3c98b5 100%);
+  box-shadow: 0 10px 28px rgba(0,0,0,0.28);
+}
+.vn-widget-glass {
+  background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.24);
+  border-radius: 16px; padding: 9px 11px; backdrop-filter: blur(8px);
+}
+.day-3d {
+  font-size: 56px; font-weight: 900; line-height: 1; color: #fff;
+  text-shadow: 0 3px 0 #1e40af, 0 6px 14px rgba(0,0,0,0.38);
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-title">🌿 Lịch Vạn Niên Miền Tây</div>
+  <div class="topbar-actions">
+    <button class="btn-chip" id="btnTodayTop">Hôm nay</button>
+    <button class="btn-chip green" id="btnProTop">Miễn phí</button>
+  </div>
+</div>
+
+<main class="main-wrap" id="appRoot"></main>
+
+<nav class="bottom-nav" id="bottomNav">
+  <button class="nav-btn active" data-tab="calendar"><span class="nav-ico">📅</span><span>Tờ Lịch</span></button>
+  <button class="nav-btn" data-tab="month"><span class="nav-ico">🗓️</span><span>Lịch Tháng</span></button>
+  <button class="nav-btn" data-tab="lookup"><span class="nav-ico">🔍</span><span>Tra Cứu</span><span class="nav-lock" id="lockLookup">🔒</span></button>
+  <button class="nav-btn" data-tab="events"><span class="nav-ico">⭐</span><span>Sự kiện</span><span class="nav-lock" id="lockEvents">🔒</span></button>
+  <button class="nav-btn" data-tab="settings"><span class="nav-ico">⚙️</span><span>Cài đặt</span></button>
+</nav>
+
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <div class="modal-title" id="modalTitle">Chi tiết</div>
+      <button class="modal-close" id="modalClose">✕</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toastBox"></div>
+
+<script>
+(function() {
+  "use strict";
+
+  const APP_VERSION = "v2.6.0";
+  const APP_RELEASE_DATE = "31/12/2026";
+  const APP_BUILD_ID = "MT-20261231";
+  const AUTHOR_INFO = {
+    name: "Mr. Nghi - Linh Kiện Pin Tháp Mười",
+    copyright: "Copyright © Mr. Nghi - Linh Kiện Pin Tháp Mười",
+    phone: "0937915712",
+    web: "linhkienpinthapmuoi.io.vn"
+  };
+
+  // 12 Mekong Delta Weather & Tide Stations
+  const STATIONS = [
+    { id: "thanhmy", name: "Thanh Mỹ, Đồng Tháp (Kênh Tháp Mười)", short: "Thanh Mỹ, Đồng Tháp", canal: "Kênh Nguyễn Văn Tiếp (Thanh Mỹ)", lat: 10.525, lon: 105.845, tideLag: 1.8, mapX: 52, mapY: 162 },
+    { id: "caolanh", name: "Cao Lãnh, Đồng Tháp (Sông Tiền)", short: "Cao Lãnh, Đồng Tháp", canal: "Sông Tiền (Trạm Cao Lãnh)", lat: 10.459, lon: 105.632, tideLag: 1.4, mapX: 48, mapY: 163 },
+    { id: "sadec", name: "Sa Đéc, Đồng Tháp (Sông Sa Đéc)", short: "Sa Đéc, Đồng Tháp", canal: "Sông Sa Đéc – Sông Tiền", lat: 10.292, lon: 105.756, tideLag: 1.2, mapX: 51, mapY: 166 },
+    { id: "caibe", name: "Cái Bè, Tiền Giang (Chợ nổi Cái Bè)", short: "Cái Bè, Tiền Giang", canal: "Sông Tiền (Cái Bè)", lat: 10.336, lon: 106.032, tideLag: 1.0, mapX: 55, mapY: 165 },
+    { id: "mytho", name: "Mỹ Tho, Tiền Giang (Cửa Đại)", short: "Mỹ Tho, Tiền Giang", canal: "Sông Tiền (Trạm Mỹ Tho)", lat: 10.360, lon: 106.360, tideLag: 0.4, mapX: 60, mapY: 165 },
+    { id: "bentre", name: "Bến Tre (Sông Hàm Luông)", short: "TP. Bến Tre", canal: "Sông Hàm Luông (Bến Tre)", lat: 10.243, lon: 106.375, tideLag: 0.3, mapX: 60, mapY: 168 },
+    { id: "vinhlong", name: "Vĩnh Long (Sông Cổ Chiên)", short: "TP. Vĩnh Long", canal: "Sông Cổ Chiên (Vĩnh Long)", lat: 10.253, lon: 105.972, tideLag: 0.9, mapX: 54, mapY: 168 },
+    { id: "cantho", name: "Cần Thơ (Sông Hậu - Ninh Kiều)", short: "TP. Cần Thơ", canal: "Sông Hậu (Trạm Cần Thơ)", lat: 10.045, lon: 105.747, tideLag: 0.8, mapX: 51, mapY: 171 },
+    { id: "longxuyen", name: "Long Xuyên, An Giang (Sông Hậu)", short: "Long Xuyên, An Giang", canal: "Sông Hậu (Long Xuyên)", lat: 10.386, lon: 105.435, tideLag: 1.7, mapX: 46, mapY: 164 },
+    { id: "chaudoc", name: "Châu Đốc, An Giang (Ngã ba sông)", short: "Châu Đốc, An Giang", canal: "Sông Hậu (Trạm Châu Đốc)", lat: 10.701, lon: 105.118, tideLag: 2.3, mapX: 41, mapY: 158 },
+    { id: "rachgia", name: "Rạch Giá, Kiên Giang (Vịnh Thái Lan)", short: "Rạch Giá, Kiên Giang", canal: "Cửa biển Rạch Giá (Kênh Cái Sắn)", lat: 10.012, lon: 105.080, tideLag: 0.5, mapX: 41, mapY: 172 },
+    { id: "camau", name: "Cà Mau (Sông Gành Hào)", short: "TP. Cà Mau", canal: "Sông Gành Hào – Năm Căn", lat: 9.177, lon: 105.152, tideLag: 0.2, mapX: 43, mapY: 184 }
+  ];
+
+  // 31 Curated Mekong Delta Scenes
+  const SCENES_31 = [
+    { name: "Chợ nổi Cái Bè, Tiền Giang", grad: "linear-gradient(135deg,#3f6212,#166534,#0f766e)", img: "https://images.unsplash.com/photo-1555921015-5532091f6026?auto=format&fit=crop&w=900&q=75" },
+    { name: "Đồng Sen Tháp Mười, Đồng Tháp", grad: "linear-gradient(135deg,#831843,#166534,#065f46)", img: "https://images.unsplash.com/photo-1583417319070-4a69db38a482?auto=format&fit=crop&w=900&q=75" },
+    { name: "Chợ nổi Cái Răng, Cần Thơ", grad: "linear-gradient(135deg,#78350f,#15803d,#0369a1)", img: "https://images.unsplash.com/photo-1528127269322-539801943592?auto=format&fit=crop&w=900&q=75" },
+    { name: "Rừng Tràm Trà Sư, An Giang", grad: "linear-gradient(135deg,#14532d,#166534,#3f6212)", img: "https://images.unsplash.com/photo-1509030450996-dd1a26dda07a?auto=format&fit=crop&w=900&q=75" },
+    { name: "Làng Hoa Sa Đéc, Đồng Tháp", grad: "linear-gradient(135deg,#9f1239,#ca8a04,#15803d)", img: "https://images.unsplash.com/photo-1559592413-7cec4d0cae2b?auto=format&fit=crop&w=900&q=75" },
+    { name: "Vườn Quốc gia Tràm Chim, Đồng Tháp", grad: "linear-gradient(135deg,#1e3a8a,#15803d,#65a30d)", img: "" },
+    { name: "Bến Ninh Kiều, Cần Thơ", grad: "linear-gradient(135deg,#0f172a,#0284c7,#166534)", img: "" },
+    { name: "Cù Lao Thới Sơn, Tiền Giang", grad: "linear-gradient(135deg,#166534,#0d9488,#65a30d)", img: "" },
+    { name: "Rạch Dừa Bến Tre, Bến Tre", grad: "linear-gradient(135deg,#064e3b,#15803d,#0891b2)", img: "" },
+    { name: "Cù Lao An Bình, Vĩnh Long", grad: "linear-gradient(135deg,#15803d,#ca8a04,#0f766e)", img: "" },
+    { name: "Kênh Nguyễn Văn Tiếp, Tháp Mười", grad: "linear-gradient(135deg,#14532d,#0284c7,#4d7c0f)", img: "" },
+    { name: "Cánh Đồng Lúa Tà Pạ, An Giang", grad: "linear-gradient(135deg,#4d7c0f,#eab308,#15803d)", img: "" },
+    { name: "Đất Mũi Cà Mau, Cà Mau", grad: "linear-gradient(135deg,#0c4a6e,#166534,#0f766e)", img: "" },
+    { name: "Rừng U Minh Thượng, Kiên Giang", grad: "linear-gradient(135deg,#052e16,#166534,#365314)", img: "" },
+    { name: "Đảo Phú Quốc, Kiên Giang", grad: "linear-gradient(135deg,#0369a1,#0d9488,#38bdf8)", img: "" },
+    { name: "Chùa Dơi, Sóc Trăng", grad: "linear-gradient(135deg,#92400e,#b45309,#166534)", img: "" },
+    { name: "Cánh Đồng Điện Gió, Bạc Liêu", grad: "linear-gradient(135deg,#0284c7,#0ea5e9,#065f46)", img: "" },
+    { name: "Ao Bà Om, Trà Vinh", grad: "linear-gradient(135deg,#14532d,#0f766e,#1d4ed8)", img: "" },
+    { name: "Chợ nổi Ngã Bảy, Hậu Giang", grad: "linear-gradient(135deg,#9a3412,#166534,#0369a1)", img: "" },
+    { name: "Làng nổi Tân Lập, Long An", grad: "linear-gradient(135deg,#065f46,#15803d,#4d7c0f)", img: "" },
+    { name: "Vườn Quýt Hồng Lai Vung, Đồng Tháp", grad: "linear-gradient(135deg,#c2410c,#ea580c,#15803d)", img: "" },
+    { name: "Búng Bình Thiên, An Giang", grad: "linear-gradient(135deg,#0369a1,#0284c7,#15803d)", img: "" },
+    { name: "Cầu Mỹ Thuận, Vĩnh Long", grad: "linear-gradient(135deg,#1e3a8a,#0284c7,#15803d)", img: "" },
+    { name: "Cầu Cần Thơ, Cần Thơ", grad: "linear-gradient(135deg,#0f172a,#0369a1,#0f766e)", img: "" },
+    { name: "Chợ nổi Ngã Năm, Sóc Trăng", grad: "linear-gradient(135deg,#b45309,#15803d,#0284c7)", img: "" },
+    { name: "Khu Di tích Xẻo Quýt, Đồng Tháp", grad: "linear-gradient(135deg,#064e3b,#166534,#3f6212)", img: "" },
+    { name: "Sân Chim Vàm Hồ, Bến Tre", grad: "linear-gradient(135deg,#14532d,#0f766e,#65a30d)", img: "" },
+    { name: "Núi Cấm Thất Sơn, An Giang", grad: "linear-gradient(135deg,#1e3a8a,#15803d,#0d9488)", img: "" },
+    { name: "Biển Hà Tiên, Kiên Giang", grad: "linear-gradient(135deg,#0c4a6e,#0284c7,#14b8a6)", img: "" },
+    { name: "Vườn Mít Tháp Mười, Đồng Tháp", grad: "linear-gradient(135deg,#3f6212,#65a30d,#166534)", img: "" },
+    { name: "Chợ nổi Cái Bè, Tiền Giang", grad: "linear-gradient(135deg,#365314,#166534,#0e7490)", img: "https://images.unsplash.com/photo-1555921015-5532091f6026?auto=format&fit=crop&w=900&q=75" }
+  ];
+
+  const QUOTES = [
+    "Thứ Hai khởi đầu suôn sẻ, công việc hanh thông",
+    "Thứ Ba năng lượng dồi dào, mùa màng tươi tốt",
+    "Thứ Tư bình an vững bước, vạn sự như ý",
+    "Thứ Năm an khang, gặt hái nhiều niềm vui",
+    "Thứ Sáu thuận lợi đủ đầy, gia đạo êm ấm",
+    "Thứ Bảy thư thái an yên, phúc lộc sum vầy",
+    "Chủ Nhật đoàn viên hạnh phúc, nạp đầy sinh khí"
+  ];
+  const PROVERBS = [
+    "Sống là cho đâu chỉ nhận riêng mình.",
+    "Đất lành chim đậu, nước trong cá về.",
+    "Nhất nước, nhì phân, tam cần, tứ giống.",
+    "Thuận vợ thuận chồng tát biển Đông cũng cạn.",
+    "Cần cù bù thông minh, bền bỉ ắt thành công.",
+    "Mưa thuận gió hòa, nhà nhà ấm no.",
+    "Tích tiểu thành đại, góp gió thành bão."
+  ];
+
+  const CAN = ["Giáp","Ất","Bính","Đinh","Mậu","Kỷ","Canh","Tân","Nhâm","Quý"];
+  const CHI = ["Tý","Sửu","Dần","Mão","Thìn","Tỵ","Ngọ","Mùi","Thân","Dậu","Tuất","Hợi"];
+  const WEEKDAYS = ["Chủ Nhật","Thứ Hai","Thứ Ba","Thứ Tư","Thứ Năm","Thứ Sáu","Thứ Bảy"];
+  const LUNAR_MONTH_NAMES = ["","Giêng","Hai","Ba","Tư","Năm","Sáu","Bảy","Tám","Chín","Mười","Mười Một","Chạp"];
+  const TRUC_12 = ["Kiến","Trừ","Mãn","Bình","Định","Chấp","Phá","Nguy","Thành","Thu","Khai","Bế"];
+  const SAO_28 = [
+    "Giác (Tốt)","Cang (Xấu)","Đê (Xấu)","Phòng (Tốt)","Tâm (Xấu)","Vĩ (Tốt)","Cơ (Tốt)",
+    "Đẩu (Tốt)","Ngưu (Xấu)","Nữ (Xấu)","Hư (Xấu)","Nguy (Xấu)","Thất (Tốt)","Bích (Tốt)",
+    "Khuê (Xấu)","Lâu (Tốt)","Vị (Tốt)","Mão (Xấu)","Tất (Tốt)","Chủy (Xấu)","Sâm (Tốt)",
+    "Tỉnh (Tốt)","Quỷ (Xấu)","Liễu (Xấu)","Tinh (Xấu)","Trương (Tốt)","Dực (Xấu)","Chẩn (Tốt)"
+  ];
+  const TIET_KHI = [
+    "Xuân phân","Thanh minh","Cốc vũ","Lập hạ","Tiểu mãn","Mang chủng",
+    "Hạ chí","Tiểu thử","Đại thử","Lập thu","Xử thử","Bạch lộ",
+    "Thu phân","Hàn lộ","Sương giáng","Lập đông","Tiểu tuyết","Đại tuyết",
+    "Đông chí","Tiểu hàn","Đại hàn","Lập xuân","Vũ thủy","Kinh trập"
+  ];
+  const THAN_SAT_12 = [
+    { name: "Thanh Long Hoàng Đạo", good: true },
+    { name: "Minh Đường Hoàng Đạo", good: true },
+    { name: "Thiên Hình Hắc Đạo", good: false },
+    { name: "Chu Tước Hắc Đạo", good: false },
+    { name: "Kim Quỹ Hoàng Đạo", good: true },
+    { name: "Kim Đường Hoàng Đạo", good: true },
+    { name: "Bạch Hổ Hắc Đạo", good: false },
+    { name: "Ngọc Đường Hoàng Đạo", good: true },
+    { name: "Thiên Lao Hắc Đạo", good: false },
+    { name: "Nguyên Vũ Hắc Đạo", good: false },
+    { name: "Tư Mệnh Hoàng Đạo", good: true },
+    { name: "Câu Trận Hắc Đạo", good: false }
+  ];
+  const HOANG_DAO_MONTH_OFFSET = [0, 0, 2, 4, 6, 8, 10, 0, 2, 4, 6, 8, 10];
+  const GIO_HD_BY_CHI = [
+    ["Tý","Sửu","Mão","Ngọ","Thân","Dậu"],
+    ["Dần","Mão","Tỵ","Thân","Tuất","Hợi"],
+    ["Tý","Sửu","Thìn","Tỵ","Mùi","Tuất"],
+    ["Tý","Dần","Mão","Ngọ","Mùi","Dậu"],
+    ["Dần","Thìn","Tỵ","Thân","Dậu","Hợi"],
+    ["Sửu","Thìn","Ngọ","Mùi","Tuất","Hợi"]
+  ];
+
+  // WIDGET CATALOG (16 templates matching reference)
+  const WIDGET_CATALOG = [
+    { id: "clock_cal_4x2", name: "Đồng hồ & Lịch", size: "4×2" },
+    { id: "day_week_lunar_5x2", name: "Ngày · Tuần · Âm lịch", size: "5×2" },
+    { id: "compact_bar_4x1", name: "Thanh gọn", size: "4×1" },
+    { id: "summary_quote_5x3", name: "Tổng hợp + Châm ngôn", size: "5×3" },
+    { id: "vietnam_map_5x3", name: "Bản đồ Việt Nam", size: "5×3" },
+    { id: "artistic_5x3", name: "Nghệ thuật", size: "5×3" },
+    { id: "month_large_5x3", name: "Lịch tháng lớn", size: "5×3" },
+    { id: "countdown_4x2", name: "Đếm ngược", size: "4×2" },
+    { id: "countdown_one_2x2", name: "Đếm ngược 1 sự kiện", size: "2×2" },
+    { id: "countdown_5x3", name: "Đếm ngược", size: "5×3" },
+    { id: "month_lunar_5x3", name: "Lịch tháng âm dương", size: "5×3" },
+    { id: "month_today_5x3", name: "Lịch tháng + Hôm nay", size: "5×3" },
+    { id: "month_ring_5x3", name: "Lịch tháng + Vòng Âm Dương", size: "5×3" },
+    { id: "journey_clock_5x3", name: "Đồng hồ Hành trình", size: "5×3" },
+    { id: "glass_1x1", name: "Lịch 1×1 · Kính", size: "1×1" },
+    { id: "icon_1x1", name: "Lịch 1×1 · Icon", size: "1×1" }
+  ];
+
+  // CHANGELOG 5 VERSIONS
+  const CHANGELOG = [
+    {
+      ver: "v2.6.0", date: "31/12/2026", tag: "Bản mới nhất",
+      items: [
+        "Bổ sung 16 mẫu Widget màn hình chính & bản đồ Việt Nam 5×3 kèm Hoàng Sa, Trường Sa và định vị trạm Miền Tây.",
+        "Loại bỏ hoàn toàn mã thiết bị ảo — xác thực trực tiếp Android ID / Số sê-ri thật cho bản APK.",
+        "Nâng cấp Thời Tiết & Mưa chi tiết 6 khung giờ, Solar khảo sát đổ bóng & sản lượng (3/5/8/10 kWp).",
+        "Mở rộng Nông Vụ Miền Tây: Dịch hại cây lúa có bộ lọc nhanh và nhóm bệnh Cá Nuôi ao/ruộng.",
+        "Tối ưu 2 nút trong suốt trên ảnh Tờ Lịch, sửa đồng bộ cỡ chữ Nhỏ / Vừa / Lớn."
+      ]
+    },
+    {
+      ver: "v2.5.0", date: "20/12/2026", tag: "Ổn định",
+      items: [
+        "Khóa bản quyền Pro chuẩn hóa cho 6 chuyên mục chuyên sâu.",
+        "Hoàn thiện bảng tính góc nghiêng & hướng nắng Solar theo vĩ độ ĐBSCL."
+      ]
+    },
+    {
+      ver: "v2.4.0", date: "10/12/2026", tag: "Ổn định",
+      items: [
+        "Tích hợp dữ liệu khí tượng Open-Meteo trực tiếp cho 12 trạm Miền Tây.",
+        "Bổ sung Thủy triều địa phương theo con nước Âm lịch tại Kênh Nguyễn Văn Tiếp & sông Tiền, sông Hậu."
+      ]
+    },
+    {
+      ver: "v2.2.0", date: "25/11/2026", tag: "Ổn định",
+      items: [
+        "Ra mắt bộ công cụ Tra Cứu Đổi Ngày, Sự Kiện Đếm Ngược và Ngọc Hạp Thông Thư.",
+        "Thêm âm thanh tiếng suối thư giãn offline và thư viện 31 cảnh sông nước."
+      ]
+    },
+    {
+      ver: "v2.0.0", date: "05/11/2026", tag: "Khởi tạo",
+      items: [
+        "Xây dựng lõi Lịch Âm Việt Nam (UTC+7), Can Chi, Giờ Hoàng Đạo và giao diện 5 tab gọn nhẹ."
+      ]
+    }
+  ];
+
+  // STORAGE HELPERS
+  function loadJSON(k, def) {
+    try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; }
+    catch (e) { return def; }
+  }
+  function saveJSON(k, val) {
+    try { localStorage.setItem(k, JSON.stringify(val)); } catch (e) {}
+  }
+
+  // APP STATE
+  const state = {
+    tab: "calendar",
+    selectedDate: new Date(),
+    stationId: loadJSON("lvn_station", "thanhmy"),
+    fontSize: loadJSON("lvn_font", "md"),
+    soundOn: false,
+    sceneIndex: loadJSON("lvn_scene", null),
+    realDeviceId: loadJSON("lvn_real_device_id", ""),
+    deviceSource: loadJSON("lvn_device_source", ""),
+    license: loadJSON("lvn_license", { active: false, key: "", plan: "" }),
+    adminForcePro: loadJSON("lvn_admin_pro", false),
+    weatherCache: loadJSON("lvn_weather_cache", {}),
+    openAcc: { weather: false, tide: false, wind: false, agri: false, solar: false, ngochap: false, gooddays: false, baddays: false },
+    agriTab: "rice",
+    ricePestFilter: "all",
+    solarKwp: 5,
+    pinnedWidgets: loadJSON("lvn_widgets", []),
+    customEvents: loadJSON("lvn_events", [
+      { id: "ev1", title: "Kiểm tra hệ thống pin Solar định kỳ", day: 15, month: 1, lunar: false },
+      { id: "ev2", title: "Cúng Rằm tháng Giêng", day: 15, month: 1, lunar: true }
+    ]),
+    lastUpdateCheck: loadJSON("lvn_last_check", "Chưa kiểm tra"),
+    openChangelog: { "v2.6.0": true },
+    monthFilter: "all",
+    logoTaps: 0
+  };
+
+  // VIETNAMESE LUNAR ALGORITHM (Ho Ngoc Duc, UTC+7)
+  function jdFromDate(dd, mm, yy) {
+    const a = Math.floor((14 - mm) / 12);
+    const y = yy + 4800 - a;
+    const m = mm + 12 * a - 3;
+    let jd = dd + Math.floor((153 * m + 2) / 5) + 365 * y + Math.floor(y / 4) - Math.floor(y / 100) + Math.floor(y / 400) - 32045;
+    if (jd < 2299161) {
+      jd = dd + Math.floor((153 * m + 2) / 5) + 365 * y + Math.floor(y / 4) - 32083;
+    }
+    return jd;
+  }
+  function jdToDate(jd) {
+    let a, b, c;
+    if (jd > 2299160) {
+      a = jd + 32044;
+      b = Math.floor((4 * a + 3) / 146097);
+      c = a - Math.floor((b * 146097) / 4);
+    } else { b = 0; c = jd + 32082; }
+    const d = Math.floor((4 * c + 3) / 1461);
+    const e = c - Math.floor((1461 * d) / 4);
+    const m = Math.floor((5 * e + 2) / 153);
+    const day = e - Math.floor((153 * m + 2) / 5) + 1;
+    const month = m + 3 - 12 * Math.floor(m / 10);
+    const year = b * 100 + d - 4800 + Math.floor(m / 10);
+    return { day, month, year };
+  }
+  function NewMoon(k) {
+    const T = k / 1236.85, T2 = T * T, T3 = T2 * T, dr = Math.PI / 180;
+    let Jd1 = 2415020.75933 + 29.53058868 * k + 0.0001178 * T2 - 0.000000155 * T3;
+    Jd1 += 0.00033 * Math.sin((166.56 + 132.87 * T - 0.009173 * T2) * dr);
+    const M = 359.2242 + 29.10535608 * k - 0.0000333 * T2 - 0.00000347 * T3;
+    const Mpr = 306.0253 + 385.81691806 * k + 0.0107306 * T2 + 0.00001236 * T3;
+    const F = 21.2964 + 390.67050646 * k - 0.0016528 * T2 - 0.00000239 * T3;
+    let C1 = (0.1734 - 0.000393 * T) * Math.sin(M * dr) + 0.0021 * Math.sin(2 * dr * M);
+    C1 -= 0.4068 * Math.sin(Mpr * dr) + 0.0161 * Math.sin(dr * 2 * Mpr);
+    C1 -= 0.0004 * Math.sin(dr * 3 * Mpr);
+    C1 += 0.0104 * Math.sin(dr * 2 * F) - 0.0051 * Math.sin(dr * (M + Mpr));
+    C1 -= 0.0074 * Math.sin(dr * (M - Mpr)) + 0.0004 * Math.sin(dr * (2 * F + M));
+    C1 -= 0.0004 * Math.sin(dr * (2 * F - M)) - 0.0006 * Math.sin(dr * (2 * F + Mpr));
+    C1 += 0.0010 * Math.sin(dr * (2 * F - Mpr)) + 0.0005 * Math.sin(dr * (2 * Mpr + M));
+    const deltat = (T < -11)
+      ? (0.001 + 0.000839 * T + 0.0002261 * T2 - 0.00000845 * T3 - 0.000000081 * T * T3)
+      : (-0.000278 + 0.000265 * T + 0.000262 * T2);
+    return Jd1 + C1 - deltat;
+  }
+  function getNewMoonDay(k, tz) { return Math.floor(NewMoon(k) + 0.5 + tz / 24); }
+  function SunLongitudeDeg(jdn) {
+    const T = (jdn - 2451545.0) / 36525, T2 = T * T, dr = Math.PI / 180;
+    const M = 357.52910 + 35999.05030 * T - 0.0001559 * T2 - 0.00000048 * T * T2;
+    const L0 = 280.46645 + 36000.76983 * T + 0.0003032 * T2;
+    let DL = (1.914600 - 0.004817 * T - 0.000014 * T2) * Math.sin(dr * M);
+    DL += (0.019993 - 0.000101 * T) * Math.sin(dr * 2 * M) + 0.000290 * Math.sin(dr * 3 * M);
+    let L = (L0 + DL) % 360;
+    if (L < 0) L += 360;
+    return L;
+  }
+  function getSunLongitude(dayNumber, tz) {
+    return Math.floor(SunLongitudeDeg(dayNumber - 0.5 - tz / 24) / 30);
+  }
+  function getLunarMonth11(yy, tz) {
+    const off = jdFromDate(31, 12, yy) - 2415021;
+    const k = Math.floor(off / 29.530588853);
+    let nm = getNewMoonDay(k, tz);
+    if (getSunLongitude(nm, tz) >= 9) nm = getNewMoonDay(k - 1, tz);
+    return nm;
+  }
+  function getLeapMonthOffset(a11, tz) {
+    const k = Math.floor((a11 - 2415021.076998695) / 29.530588853 + 0.5);
+    let last = 0, i = 1;
+    let arc = getSunLongitude(getNewMoonDay(k + i, tz), tz);
+    do {
+      last = arc; i++;
+      arc = getSunLongitude(getNewMoonDay(k + i, tz), tz);
+    } while (arc !== last && i < 14);
+    return i - 1;
+  }
+  function convertSolar2Lunar(dd, mm, yy, tz) {
+    tz = tz || 7;
+    const dayNumber = jdFromDate(dd, mm, yy);
+    const k = Math.floor((dayNumber - 2415021.076998695) / 29.530588853);
+    let monthStart = getNewMoonDay(k + 1, tz);
+    let kStart = k + 1;
+    if (monthStart > dayNumber) { monthStart = getNewMoonDay(k, tz); kStart = k; }
+    const nextMonthStart = getNewMoonDay(kStart + 1, tz);
+    let a11 = getLunarMonth11(yy, tz), b11 = a11, lunarYear;
+    if (a11 >= monthStart) { lunarYear = yy; a11 = getLunarMonth11(yy - 1, tz); }
+    else { lunarYear = yy + 1; b11 = getLunarMonth11(yy + 1, tz); }
+    const lunarDay = dayNumber - monthStart + 1;
+    const diff = Math.floor((monthStart - a11) / 29);
+    let lunarLeap = 0, lunarMonth = diff + 11;
+    if (b11 - a11 > 365) {
+      const leapMonthDiff = getLeapMonthOffset(a11, tz);
+      if (diff >= leapMonthDiff) {
+        lunarMonth = diff + 10;
+        if (diff === leapMonthDiff) lunarLeap = 1;
+      }
+    }
+    if (lunarMonth > 12) lunarMonth -= 12;
+    if (lunarMonth >= 11 && diff < 4) lunarYear -= 1;
+    return { day: lunarDay, month: lunarMonth, year: lunarYear, leap: lunarLeap, monthDays: nextMonthStart - monthStart, jd: dayNumber };
+  }
+  function convertLunar2Solar(lDay, lMonth, lYear, lLeap, tz) {
+    tz = tz || 7;
+    let a11, b11;
+    if (lMonth < 11) { a11 = getLunarMonth11(lYear - 1, tz); b11 = getLunarMonth11(lYear, tz); }
+    else { a11 = getLunarMonth11(lYear, tz); b11 = getLunarMonth11(lYear + 1, tz); }
+    const k = Math.floor(0.5 + (a11 - 2415021.076998695) / 29.530588853);
+    let off = lMonth - 11;
+    if (off < 0) off += 12;
+    if (b11 - a11 > 365) {
+      const leapOff = getLeapMonthOffset(a11, tz);
+      let leapMonth = leapOff - 2;
+      if (leapMonth < 0) leapMonth += 12;
+      if (lLeap !== 0 && lMonth !== leapMonth) return null;
+      if (lLeap !== 0 || off >= leapOff) off += 1;
+    }
+    const monthStart = getNewMoonDay(k + off, tz);
+    return jdToDate(monthStart + lDay - 1);
+  }
+
+  function getDayInfo(dateObj) {
+    const dd = dateObj.getDate(), mm = dateObj.getMonth() + 1, yy = dateObj.getFullYear();
+    const dow = dateObj.getDay();
+    const lunar = convertSolar2Lunar(dd, mm, yy, 7);
+    const jd = lunar.jd;
+    const yearCan = (lunar.year + 6) % 10, yearChi = (lunar.year + 8) % 12;
+    const monthCan = (lunar.year * 12 + lunar.month + 3) % 10, monthChi = (lunar.month + 1) % 12;
+    const dayCan = (jd + 9) % 10, dayChi = (jd + 1) % 12;
+    const hourCan = (dayCan % 5) * 2;
+    const trucIdx = (dayChi - monthChi + 12) % 12;
+    const saoIdx = (jd + 12) % 28;
+    const sunDeg = SunLongitudeDeg(jd - 0.5 - 7 / 24);
+    const tietIdx = Math.floor(sunDeg / 15) % 24;
+    const hdOffset = HOANG_DAO_MONTH_OFFSET[lunar.month] || 0;
+    const thanSat = THAN_SAT_12[(dayChi - hdOffset + 12) % 12];
+    const xungChi = CHI[(dayChi + 6) % 12];
+    const gioHD = GIO_HD_BY_CHI[dayChi % 6];
+    const isTamNuong = [3, 7, 13, 18, 22, 27].includes(lunar.day);
+    const isNguyetKy = [5, 14, 23].includes(lunar.day);
+    const badReasons = [];
+    if (!thanSat.good) badReasons.push(thanSat.name);
+    if (isTamNuong) badReasons.push("Tam Nương");
+    if (isNguyetKy) badReasons.push("Nguyệt Kỵ");
+    if (["Phá","Nguy","Bế"].includes(TRUC_12[trucIdx])) badReasons.push("Trực " + TRUC_12[trucIdx]);
+    const isGoodDay = thanSat.good && !isTamNuong && !isNguyetKy && !["Phá","Nguy"].includes(TRUC_12[trucIdx]);
+    const hyThan = ["Đông Bắc","Tây Bắc","Tây Nam","Chính Nam","Đông Nam"][dayCan % 5];
+    const taiThan = ["Đông Nam","Đông Nam","Chính Đông","Chính Đông","Chính Bắc","Chính Nam","Tây Nam","Tây Nam","Chính Tây","Tây Bắc"][dayCan];
+    return {
+      dd, mm, yy, dow, weekday: WEEKDAYS[dow], lunar, jd,
+      yearCC: CAN[yearCan] + " " + CHI[yearChi],
+      monthCC: CAN[monthCan] + " " + CHI[monthChi],
+      dayCC: CAN[dayCan] + " " + CHI[dayChi],
+      hourCC: CAN[hourCan] + " Tý",
+      truc: TRUC_12[trucIdx], sao: SAO_28[saoIdx], tiet: TIET_KHI[tietIdx],
+      thanSat, xung: "tuổi " + xungChi, gioHD, isGoodDay, badReasons,
+      hyThan, taiThan, isTamNuong, isNguyetKy
+    };
+  }
+
+  function getISOWeek(d) {
+    const tmp = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+    tmp.setUTCDate(tmp.getUTCDate() + 4 - (tmp.getUTCDay() || 7));
+    const yearStart = new Date(Date.UTC(tmp.getUTCFullYear(), 0, 1));
+    return Math.ceil((((tmp - yearStart) / 86400000) + 1) / 7);
+  }
+
+  // LICENSE & REAL DEVICE ID (NO VIRTUAL/FAKE ID)
+  function getDeviceModelText() {
+    const ua = navigator.userAgent || "";
+    const rxAndroid = new RegExp("Android\\s([\\d.]+);\\s*([^;)]+)", "i");
+    const m = ua.match(rxAndroid);
+    if (m) return m[2].trim() + " (Android " + m[1] + ")";
+    if (new RegExp("iPhone|iPad", "i").test(ua)) return "iPhone / iPad (iOS)";
+    if (new RegExp("Windows", "i").test(ua)) return "Máy tính Windows";
+    if (new RegExp("Mac", "i").test(ua)) return "Máy tính Mac";
+    return "Thiết bị Web";
+  }
+
+  function detectNativeRealDeviceId() {
+    try {
+      if (window.Android && typeof window.Android.getDeviceId === "function") {
+        const id = String(window.Android.getDeviceId() || "").trim();
+        if (id) return { id: id.toUpperCase(), source: "Android Native Bridge" };
+      }
+      if (window.AppInventor && typeof window.AppInventor.getWebViewString === "function") {
+        const s = String(window.AppInventor.getWebViewString() || "").trim();
+        if (s && s.length >= 6) return { id: s.toUpperCase(), source: "AppInventor / Kodular" };
+      }
+      if (window.device && window.device.uuid) {
+        return { id: String(window.device.uuid).trim().toUpperCase(), source: "Cordova Device UUID" };
+      }
+      const params = new URLSearchParams(window.location.search);
+      const qid = params.get("deviceId") || params.get("androidId") || params.get("serial");
+      if (qid && qid.trim().length >= 5) {
+        return { id: qid.trim().toUpperCase(), source: "APK URL Parameter" };
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  function syncNativeDeviceId(silent) {
+    const found = detectNativeRealDeviceId();
+    if (found) {
+      state.realDeviceId = found.id;
+      state.deviceSource = found.source;
+      saveJSON("lvn_real_device_id", found.id);
+      saveJSON("lvn_device_source", found.source);
+      if (!silent) showToast("Đã đọc mã gốc từ " + found.source + ": " + found.id);
+      return true;
+    }
+    if (!silent) {
+      showToast("Trình duyệt Web không cho đọc Android ID/Serial gốc. Cần cài bản APK gắn Bridge hoặc nhập mã thật.");
+    }
+    return false;
+  }
+
+  function computeKeySignature(devId, plan) {
+    const raw = "LVNMT-MRNGHI-2026|" + String(devId).trim().toUpperCase() + "|" + plan;
+    let h1 = 0x811c9dc5, h2 = 0x9e3779b9;
+    for (let i = 0; i < raw.length; i++) {
+      h1 ^= raw.charCodeAt(i);
+      h1 = Math.imul(h1, 0x01000193);
+      h2 = Math.imul(h2 ^ raw.charCodeAt(i), 0x85ebca6b);
+    }
+    const hex = ((h1 >>> 0).toString(36) + (h2 >>> 0).toString(36)).toUpperCase().replace(new RegExp("[^A-Z0-9]", "g"), "");
+    return ("PRO-" + plan + "-" + hex.slice(0, 4) + "-" + hex.slice(4, 8)).toUpperCase();
+  }
+
+  function isPro() {
+    if (state.adminForcePro) return true;
+    if (!state.license || !state.license.active || !state.realDeviceId) return false;
+    const k = String(state.license.key || "").trim().toUpperCase();
+    return k === computeKeySignature(state.realDeviceId, "1Y") || k === computeKeySignature(state.realDeviceId, "LT");
+  }
+
+  // WEATHER ENGINE (Open-Meteo Live + Smart Fallback)
+  function getStation() {
+    return STATIONS.find(s => s.id === state.stationId) || STATIONS[0];
+  }
+  function getFallbackWeather(st) {
+    return {
+      stationId: st.id, live: false, updatedAt: "Dữ liệu chuẩn khu vực",
+      temp: 28, feels: 31, max: 32, min: 24, hum: 76, dew: 23,
+      rainProb: 20, rainNow: 0, rainSum: 0.4, uvMax: 8.2, cloud: 38, press: 1011,
+      wind: 11, gust: 20, windDir: 135, code: 2,
+      hourly: [
+        { h: "06h", t: 24, r: 10, c: 1 }, { h: "09h", t: 28, r: 15, c: 2 },
+        { h: "12h", t: 32, r: 15, c: 1 }, { h: "15h", t: 31, r: 30, c: 2 },
+        { h: "18h", t: 27, r: 20, c: 2 }, { h: "21h", t: 25, r: 10, c: 1 }
+      ],
+      daily: [
+        { lbl: "Ngày mai", min: 24, max: 33, r: 20, c: 2 },
+        { lbl: "Ngày kia", min: 24, max: 32, r: 40, c: 61 },
+        { lbl: "3 ngày tới", min: 23, max: 31, r: 35, c: 3 }
+      ]
+    };
+  }
+  function wmoInfo(code) {
+    if (code === 0) return { ico: "☀️", txt: "Trời quang" };
+    if (code <= 2) return { ico: "⛅", txt: "Ít mây, nắng nhẹ" };
+    if (code === 3) return { ico: "☁️", txt: "Nhiều mây" };
+    if (code >= 51 && code <= 67) return { ico: "🌧️", txt: "Có mưa rào" };
+    if (code >= 80 && code <= 82) return { ico: "🌦️", txt: "Mưa rào rải rác" };
+    if (code >= 95) return { ico: "⛈️", txt: "Mưa dông" };
+    return { ico: "⛅", txt: "Mây thay đổi" };
+  }
+  function degToCompass(deg) {
+    const dirs = ["Bắc","Đông Bắc","Đông","Đông Nam","Nam","Tây Nam","Tây","Tây Bắc"];
+    return dirs[Math.round(((deg % 360) / 45)) % 8];
+  }
+  function getWeatherData() {
+    const st = getStation();
+    return state.weatherCache[st.id] || getFallbackWeather(st);
+  }
+  async function fetchLiveWeather(silent) {
+    const st = getStation();
+    const url = "https://api.open-meteo.com/v1/forecast?latitude=" + st.lat + "&longitude=" + st.lon +
+      "&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,cloud_cover,surface_pressure,wind_speed_10m,wind_direction_10m,wind_gusts_10m" +
+      "&hourly=temperature_2m,precipitation_probability,weather_code" +
+      "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,uv_index_max" +
+      "&timezone=Asia%2FHo_Chi_Minh&forecast_days=4";
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const j = await res.json();
+      const cur = j.current || {}, dly = j.daily || {}, hly = j.hourly || {};
+      const slots = [6, 9, 12, 15, 18, 21].map(hr => ({
+        h: (hr < 10 ? "0" : "") + hr + "h",
+        t: Math.round((hly.temperature_2m && hly.temperature_2m[hr]) || cur.temperature_2m || 28),
+        r: Math.round((hly.precipitation_probability && hly.precipitation_probability[hr]) || 0),
+        c: (hly.weather_code && hly.weather_code[hr]) || 2
+      }));
+      const next3 = [1, 2, 3].map(i => {
+        const dt = new Date(Date.now() + i * 86400000);
+        return {
+          lbl: WEEKDAYS[dt.getDay()] + " (" + dt.getDate() + "/" + (dt.getMonth() + 1) + ")",
+          min: Math.round((dly.temperature_2m_min && dly.temperature_2m_min[i]) || 24),
+          max: Math.round((dly.temperature_2m_max && dly.temperature_2m_max[i]) || 32),
+          r: Math.round((dly.precipitation_probability_max && dly.precipitation_probability_max[i]) || 15),
+          c: (dly.weather_code && dly.weather_code[i]) || 2
+        };
+      });
+      const temp = Math.round(cur.temperature_2m || 28);
+      const hum = Math.round(cur.relative_humidity_2m || 75);
+      const data = {
+        stationId: st.id, live: true,
+        updatedAt: new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }),
+        temp, feels: Math.round(cur.apparent_temperature || temp + 2),
+        max: Math.round((dly.temperature_2m_max && dly.temperature_2m_max[0]) || temp + 3),
+        min: Math.round((dly.temperature_2m_min && dly.temperature_2m_min[0]) || temp - 4),
+        hum, dew: Math.round(temp - (100 - hum) / 5),
+        rainProb: Math.round((dly.precipitation_probability_max && dly.precipitation_probability_max[0]) || 0),
+        rainNow: Number((cur.precipitation || 0).toFixed(1)),
+        rainSum: Number(((dly.precipitation_sum && dly.precipitation_sum[0]) || 0).toFixed(1)),
+        uvMax: Number(((dly.uv_index_max && dly.uv_index_max[0]) || 8.0).toFixed(1)),
+        cloud: Math.round(cur.cloud_cover || 30),
+        press: Math.round(cur.surface_pressure || 1011),
+        wind: Math.round(cur.wind_speed_10m || 10),
+        gust: Math.round(cur.wind_gusts_10m || 18),
+        windDir: Math.round(cur.wind_direction_10m || 135),
+        code: cur.weather_code || 1,
+        hourly: slots, daily: next3
+      };
+      state.weatherCache[st.id] = data;
+      saveJSON("lvn_weather_cache", state.weatherCache);
+      renderCurrentTab();
+      if (!silent) showToast("Đã cập nhật thời tiết thực tế tại " + st.short);
+    } catch (e) {
+      if (!silent) showToast("Đang dùng dữ liệu thời tiết dự phòng (không có kết nối mạng).");
+    }
+  }
+
+  // TIDE ESTIMATOR (Mekong Delta semi-diurnal/diurnal lunar tide)
+  function getTideInfo(info, st) {
+    const ld = info.lunar.day;
+    const isSpring = (ld >= 1 && ld <= 4) || (ld >= 14 && ld <= 18) || ld >= 29;
+    const phaseLabel = isSpring ? "Con nước cường (Triều mạnh)" : (ld >= 8 && ld <= 12) || (ld >= 22 && ld <= 26) ? "Con nước kém (Nước êm)" : "Con nước trung bình";
+    const h1 = (3.5 + ((ld - 1) % 15) * 0.8 + st.tideLag) % 24;
+    const h2 = (h1 + 12.4) % 24;
+    const l1 = (h1 + 6.2) % 24;
+    const fmtH = h => {
+      const hh = Math.floor(h), mm = Math.round((h - hh) * 60) % 60;
+      return (hh < 10 ? "0" : "") + hh + ":" + (mm < 10 ? "0" : "") + mm;
+    };
+    const nowH = new Date().getHours() + new Date().getMinutes() / 60;
+    const dToHigh = Math.min(Math.abs(nowH - h1), Math.abs(nowH - h2));
+    const status = dToHigh < 1.2 ? "Đứng nước (Đỉnh triều)" : (Math.sin((nowH - h1) / 12.4 * Math.PI * 2) > 0 ? "Nước đang ròng" : "Nước đang lên");
+    const peakCm = isSpring ? 158 : 118;
+    const advice = isSpring
+      ? "Triều cường mạnh: kiểm tra bờ bao vườn Mít, chủ động đóng cống khi nước lớn đỉnh để tránh ngập úng rễ."
+      : "Con nước êm: thuận lợi thay nước ao cá, tháo cạn ruộng hoặc lấy nước ngọt tưới vườn.";
+    return { phaseLabel, high1: fmtH(h1), high2: fmtH(h2), low1: fmtH(l1), status, peakCm, advice, isSpring };
+  }
+
+  // SOLAR POSITION & PV CALCULATOR
+  function getSolarAnalysis(dateObj, st, w) {
+    const start = new Date(dateObj.getFullYear(), 0, 0);
+    const doy = Math.floor((dateObj - start) / 86400000);
+    const decl = 23.45 * Math.sin((2 * Math.PI / 365) * (284 + doy));
+    const lat = st.lat;
+    const optToday = Math.max(5, Math.round(Math.abs(lat - decl)));
+    const optYear = Math.max(10, Math.round(lat + 2));
+    const panelDir = decl > lat ? "Chính Bắc (0°) theo ngày • Quanh năm Chính Nam (180°)" : "Chính Nam (180°)";
+    const basePSH = 5.4 - (w.cloud / 100) * 1.9 - (w.rainProb > 50 ? 0.5 : 0);
+    const psh = Number(Math.max(2.6, Math.min(5.8, basePSH)).toFixed(1));
+    const hours = [7, 9, 11, 12, 14, 16].map(hr => {
+      const ha = (hr - 12.1) * 15;
+      const latR = lat * Math.PI / 180, decR = decl * Math.PI / 180, haR = ha * Math.PI / 180;
+      const sinAlt = Math.sin(latR) * Math.sin(decR) + Math.cos(latR) * Math.cos(decR) * Math.cos(haR);
+      const alt = Math.max(8, Math.asin(Math.max(-1, Math.min(1, sinAlt))) * 180 / Math.PI);
+      const shadow = (1 / Math.tan(alt * Math.PI / 180)).toFixed(2);
+      const az = hr < 12 ? Math.round(92 + (hr - 6) * 13) : hr === 12 ? (decl > lat ? 0 : 180) : Math.round(180 + (hr - 12) * 20);
+      const shDir = hr < 12 ? "Tây" : hr > 12 ? "Đông" : (decl > lat ? "Nam" : "Bắc");
+      return { h: (hr < 10 ? "0" : "") + hr + "h", az: az + "°", alt: Math.round(alt) + "°", shadow: shadow + "m", shDir };
+    });
+    const kwp = state.solarKwp;
+    const eff = 0.80;
+    const dailyKwh = (kwp * psh * eff).toFixed(1);
+    const monthKwh = Math.round(kwp * 4.6 * eff * 30);
+    const savingVnd = Math.round(monthKwh * 2900).toLocaleString("vi-VN");
+    const safeDist = (1.35).toFixed(2);
+    return { decl: decl.toFixed(1), optToday, optYear, panelDir, psh, hours, kwp, dailyKwh, monthKwh, savingVnd, safeDist };
+  }
+
+  // UPCOMING COUNTDOWN EVENTS (SOLAR + LUNAR + CUSTOM)
+  function getUpcomingCountdownList() {
+    const today = new Date();
+    const t0 = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    const y = today.getFullYear();
+    const baseEvents = [
+      { title: "Tết Dương Lịch", day: 1, month: 1, lunar: false },
+      { title: "Tết Nguyên Đán", day: 1, month: 1, lunar: true },
+      { title: "Rằm Tháng Giêng", day: 15, month: 1, lunar: true },
+      { title: "Giỗ Tổ Hùng Vương", day: 10, month: 3, lunar: true },
+      { title: "Giải Phóng Miền Nam", day: 30, month: 4, lunar: false },
+      { title: "Tết Đoan Ngọ (Mùng 5/5)", day: 5, month: 5, lunar: true },
+      { title: "Lễ Vu Lan (Rằm Tháng 7)", day: 15, month: 7, lunar: true },
+      { title: "Quốc Khánh 2/9", day: 2, month: 9, lunar: false },
+      { title: "Tết Trung Thu", day: 15, month: 8, lunar: true },
+      { title: "Ông Công Ông Táo", day: 23, month: 12, lunar: true },
+      { title: "Đêm Giao Thừa", day: 31, month: 12, lunar: false }
+    ].concat(state.customEvents || []);
+
+    const out = [];
+    baseEvents.forEach(ev => {
+      let target = null;
+      if (!ev.lunar) {
+        target = new Date(y, ev.month - 1, ev.day);
+        if (target < t0) target = new Date(y + 1, ev.month - 1, ev.day);
+      } else {
+        let s = convertLunar2Solar(ev.day, ev.month, y, 0, 7);
+        if (s) {
+          target = new Date(s.year, s.month - 1, s.day);
+          if (target < t0) {
+            const s2 = convertLunar2Solar(ev.day, ev.month, y + 1, 0, 7);
+            if (s2) target = new Date(s2.year, s2.month - 1, s2.day);
+          }
+        }
+      }
+      if (target) {
+        const diff = Math.round((target - t0) / 86400000);
+        out.push({
+          id: ev.id || "",
+          title: ev.title,
+          date: target,
+          ddmm: (target.getDate() < 10 ? "0" : "") + target.getDate() + "/" + ((target.getMonth() + 1) < 10 ? "0" : "") + (target.getMonth() + 1),
+          lunar: !!ev.lunar,
+          lunarTxt: ev.lunar ? (ev.day + "/" + ev.month + " ÂL") : "Dương lịch",
+          daysLeft: diff
+        });
+      }
+    });
+    out.sort((a, b) => a.daysLeft - b.daysLeft);
+    return out;
+  }
+
+  // MONTH GOOD/BAD DAYS ANALYZER
+  function getMonthAnalyzedDays(year, month) {
+    const total = new Date(year, month, 0).getDate();
+    const good = [], bad = [];
+    for (let d = 1; d <= total; d++) {
+      const dt = new Date(year, month - 1, d);
+      const info = getDayInfo(dt);
+      if (info.isGoodDay) good.push(info);
+      else if (info.badReasons.length) bad.push(info);
+    }
+    return { good, bad };
+  }
+
+  // WEB AUDIO STREAM SOUND (OFFLINE)
+  let audioCtx = null, soundNode = null;
+  function toggleStreamSound() {
+    if (state.soundOn) {
+      try { if (soundNode) soundNode.disconnect(); } catch (e) {}
+      state.soundOn = false;
+      showToast("Đã tắt tiếng suối thư giãn.");
+    } else {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!audioCtx) audioCtx = new AC();
+        const bufSize = audioCtx.sampleRate * 2;
+        const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+        const data = buf.getChannelData(0);
+        let last = 0;
+        for (let i = 0; i < bufSize; i++) {
+          const white = Math.random() * 2 - 1;
+          data[i] = (last + 0.03 * white) / 1.03;
+          last = data[i];
+          data[i] *= 2.2;
+        }
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf; src.loop = true;
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = "bandpass"; filter.frequency.value = 620; filter.Q.value = 0.7;
+        const gain = audioCtx.createGain();
+        gain.gain.value = 0.16;
+        src.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
+        src.start();
+        soundNode = gain;
+        state.soundOn = true;
+        showToast("Đang phát tiếng suối Miền Tây thư giãn.");
+      } catch (e) {
+        showToast("Trình duyệt chưa hỗ trợ phát âm thanh.");
+      }
+    }
+    renderCurrentTab();
+  }
+
+  // FONT SCALE ENGINE
+  function applyFontScale() {
+    const map = { sm: 0.88, md: 1.0, lg: 1.16 };
+    const sc = map[state.fontSize] || 1.0;
+    document.documentElement.style.setProperty("--font-scale", String(sc));
+    scaleInlineFonts(sc);
+  }
+  function scaleInlineFonts(sc) {
+    document.querySelectorAll("[data-base-fs]").forEach(el => {
+      const base = parseFloat(el.getAttribute("data-base-fs"));
+      if (!isNaN(base)) el.style.fontSize = (base * sc).toFixed(1) + "px";
+    });
+  }
+
+  // TOAST & MODAL
+  let toastTimer = null;
+  function showToast(msg) {
+    const box = document.getElementById("toastBox");
+    box.textContent = msg;
+    box.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => box.classList.remove("show"), 3200);
+  }
+  function openModal(title, html) {
+    document.getElementById("modalTitle").textContent = title;
+    document.getElementById("modalBody").innerHTML = html;
+    document.getElementById("modalBackdrop").classList.add("show");
+    applyFontScale();
+  }
+  function closeModal() {
+    document.getElementById("modalBackdrop").classList.remove("show");
+  }
+  function copyText(txt, label) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(() => showToast("Đã sao chép " + (label || "nội dung"))).catch(() => fallbackCopy(txt, label));
+    } else fallbackCopy(txt, label);
+  }
+  function fallbackCopy(txt, label) {
+    const ta = document.createElement("textarea");
+    ta.value = txt; document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); showToast("Đã sao chép " + (label || "nội dung")); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
+  // BUILD LOCK BOX FOR PRO SECTIONS
+  function buildLockHTML(featureName) {
+    return '<div class="lock-box">' +
+      '<div style="font-size:24px;margin-bottom:4px">🔒</div>' +
+      '<p><strong>' + featureName + '</strong> thuộc gói <strong>Bản Quyền Pro</strong>. Mở khóa để xem đầy đủ dữ liệu chuyên sâu ĐBSCL.</p>' +
+      '<button class="btn-primary" data-goto-pro="1">🔑 Mở khóa Pro ngay</button>' +
+    '</div>';
+  }
+
+  // BUILD WEATHER BODY (FREE)
+  function buildWeatherBody(w, st) {
+    const wi = wmoInfo(w.code);
+    const peakSlot = w.hourly.reduce((a, b) => (b.r > a.r ? b : a), w.hourly[0]);
+    const rainCls = w.rainProb >= 60 ? "alert-red" : w.rainProb >= 30 ? "alert-amber" : "alert-green";
+    const rainTitle = w.rainProb >= 60 ? "Cảnh báo mưa cao" : w.rainProb >= 30 ? "Có thể mưa rải rác" : "Ít khả năng mưa";
+    const agriTip = w.rainProb >= 50
+      ? "Hạn chế phun thuốc BVTV chiều tối; khơi thông mương vườn Mít và kiểm tra bờ bao tránh ngập cục bộ."
+      : w.uvMax >= 8
+      ? "Nắng gắt & UV cao (11h–14h): thuận lợi phơi lúa và phát điện Solar, bà con ra đồng nhớ che nắng và bổ sung nước."
+      : "Thời tiết ôn hòa, thuận lợi thăm đồng, chăm sóc cây ăn trái và bảo dưỡng hệ thống pin mặt trời.";
+
+    return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">' +
+      '<div><div style="font-size:24px;font-weight:900;color:#0f172a">' + wi.ico + ' ' + w.temp + '°C</div>' +
+      '<div style="font-size:12px;color:#475569;font-weight:700">' + wi.txt + ' • Cao ' + w.max + '° / Thấp ' + w.min + '° • Cảm giác ' + w.feels + '°C</div>' +
+      '<div style="font-size:11px;color:#64748b">Trạm: ' + st.short + ' • Cập nhật: ' + w.updatedAt + '</div></div>' +
+      '<button class="btn-outline" id="btnRefreshWeather">🔄 Tải lại</button>' +
+    '</div>' +
+    '<div class="alert-box ' + rainCls + '"><strong>☔ ' + rainTitle + '</strong>: Xác suất tối đa <strong>' + w.rainProb + '%</strong> • Tổng lượng mưa ước tính <strong>' + w.rainSum + ' mm</strong> • Khung giờ dễ mưa nhất: <strong>' + peakSlot.h + ' (' + peakSlot.r + '%)</strong>.</div>' +
+    '<div class="metric-grid-3">' +
+      '<div class="metric-box"><div class="metric-lbl">💧 Độ ẩm</div><div class="metric-val">' + w.hum + '%</div><div class="metric-note">Điểm sương ' + w.dew + '°C</div></div>' +
+      '<div class="metric-box"><div class="metric-lbl">🌧️ Lượng mưa</div><div class="metric-val">' + w.rainNow + ' mm</div><div class="metric-note">Cả ngày ' + w.rainSum + ' mm</div></div>' +
+      '<div class="metric-box"><div class="metric-lbl">☀️ Tia UV max</div><div class="metric-val">' + w.uvMax + '</div><div class="metric-note">' + (w.uvMax >= 8 ? "Rất cao" : w.uvMax >= 6 ? "Cao" : "Trung bình") + '</div></div>' +
+      '<div class="metric-box"><div class="metric-lbl">☁️ Che phủ mây</div><div class="metric-val">' + w.cloud + '%</div><div class="metric-note">' + (w.cloud < 40 ? "Trời thoáng" : "Nhiều mây") + '</div></div>' +
+      '<div class="metric-box"><div class="metric-lbl">🌡️ Áp suất</div><div class="metric-val">' + w.press + '</div><div class="metric-note">hPa (Ổn định)</div></div>' +
+      '<div class="metric-box"><div class="metric-lbl">💨 Gió & Giật</div><div class="metric-val">' + w.wind + ' km/h</div><div class="metric-note">Giật ' + w.gust + ' • ' + degToCompass(w.windDir) + '</div></div>' +
+    '</div>' +
+    '<div style="font-weight:800;font-size:12.5px;margin-top:8px">⏱️ Diễn biến 6 khung giờ hôm nay</div>' +
+    '<div class="hourly-row">' + w.hourly.map(s => {
+      const si = wmoInfo(s.c);
+      return '<div class="hour-slot ' + (s.r >= 40 ? "rain-hi" : "") + '"><div style="font-weight:800">' + s.h + '</div><div style="font-size:16px">' + si.ico + '</div><div style="font-weight:800">' + s.t + '°</div><div style="color:#0284c7;font-weight:700">' + s.r + '%</div></div>';
+    }).join("") + '</div>' +
+    '<div style="font-weight:800;font-size:12.5px;margin:8px 0 6px">📅 Dự báo 3 ngày tới</div>' +
+    w.daily.map(d => {
+      const di = wmoInfo(d.c);
+      return '<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 8px;background:#f8fafc;border-radius:10px;margin-bottom:5px;font-size:12.5px">' +
+        '<span><strong>' + d.lbl + '</strong></span><span>' + di.ico + ' Mưa ' + d.r + '%</span><span><strong>' + d.min + '°–' + d.max + '°C</strong></span></div>';
+    }).join("") +
+    '<div class="alert-box alert-blue" style="margin-top:8px"><strong>🌾 Khuyến cáo thực tế:</strong> ' + agriTip + '</div>';
+  }
+
+  // BUILD AGRI BODY (PRO) - RICE 4 STAGES + 6 PESTS + JACKFRUIT + FISH DISEASES
+  function buildAgriBody(w, info, tide) {
+    const humHi = w.hum >= 78 || w.rainProb >= 40;
+    const moonBright = info.lunar.day >= 12 && info.lunar.day <= 18;
+    const ricePests = [
+      { cat: "insect", name: "Rầy nâu & Rầy lưng trắng", risk: moonBright ? "Cao" : "Trung bình", rCls: moonBright ? "risk-hi" : "risk-md",
+        stage: "Đẻ nhánh – Đòng – Trổ", sign: "Rầy tụ gốc lúa chích hút nhựa, dễ gây cháy rầy và truyền bệnh vàng lùn – lùn xoắn lá.",
+        treat: "Thăm đồng theo bẫy đèn; giữ mực nước ruộng vừa phải; luân phiên hoạt chất Pymetrozine, Dinotefuran hoặc Triflumezopyrim." },
+      { cat: "fungus", name: "Đạo ôn lá & Đạo ôn cổ bông", risk: humHi ? "Cao" : "Trung bình", rCls: humHi ? "risk-hi" : "risk-md",
+        stage: "Đẻ nhánh & Trước – sau trổ", sign: "Vết bệnh hình mắt én trên lá; cổ bông thối đen gãy gục khi sương mù, ẩm độ cao.",
+        treat: "Không bón thừa phân đạm (Urê); giữ nước chân ruộng; phun ngừa Tricyclazole, Isoprothiolane hoặc Azoxystrobin." },
+      { cat: "fungus", name: "Cháy bìa lá vi khuẩn & Đốm vằn", risk: w.rainProb >= 40 ? "Cao" : "Thấp", rCls: w.rainProb >= 40 ? "risk-hi" : "risk-lo",
+        stage: "Làm đòng – Trổ chín", sign: "Mép lá cháy vàng lượn sóng sau mưa gió; bẹ lúa xuất hiện đốm vằn da hổ.",
+        treat: "Tránh phun phân bón lá chứa đạm khi bệnh xuất hiện; dùng Kasugamycin, Bismerthiazol (cháy bìa lá) hoặc Validamycin / Hexaconazole (đốm vằn)." },
+      { cat: "fungus", name: "Lem lép hạt & Nhện gié", risk: humHi ? "Trung bình" : "Thấp", rCls: humHi ? "risk-md" : "risk-lo",
+        stage: "Trổ lẹt xẹt & Trổ đều", sign: "Vỏ trấu nâu đen, hạt lép lửng; bẹ lá có vết cạo gió màu nâu tím do nhện gié.",
+        treat: "Phun phòng 2 cử (trổ lẹt xẹt & trổ đều) bằng Propiconazole + Difenoconazole; trừ nhện gié kết hợp Abamectin." },
+      { cat: "insect", name: "Sâu cuốn lá nhỏ & Sâu đục thân", risk: "Trung bình", rCls: "risk-md",
+        stage: "Đẻ nhánh – Làm đòng", sign: "Lá bị cuốn dọc ăn trắng biểu bì; bông bạc hoặc dảnh héo do sâu đục thân.",
+        treat: "Bảo tồn thiên địch đầu vụ; chỉ phun khi vượt ngưỡng kinh tế bằng Chlorantraniliprole hoặc Emamectin benzoate." },
+      { cat: "snail", name: "Ốc bươu vàng & Chuột đồng", risk: tide.isSpring ? "Cao" : "Trung bình", rCls: tide.isSpring ? "risk-hi" : "risk-md",
+        stage: "0 – 20 ngày sau sạ (Ốc) • Đòng – Chín (Chuột)", sign: "Ốc cắn ngang mầm mạ non theo con nước; chuột cắn phá dọc bờ mẫu.",
+        treat: "Đánh rãnh thoát nước, đặt lưới chắn cống; dùng Metaldehyde hoặc Niclosamide xử lý ốc; đặt bẫy cơ học và bả sinh học đồng loạt diệt chuột." }
+    ];
+    const fishDiseases = [
+      { name: "Xuất huyết & Gan thận mủ (Cá tra, lóc, rô)", risk: humHi ? "Cao" : "Trung bình", rCls: humHi ? "risk-hi" : "risk-md",
+        sign: "Đốm đỏ gốc vây, bụng trương, nội tạng xuất huyết hoặc gan thận có đốm trắng.",
+        treat: "Giảm 50% lượng thức ăn, diệt khuẩn nước bằng Iodine/BKC, bổ sung Vitamin C + men tiêu hóa và xử lý kháng sinh đúng phác đồ thú y thủy sản." },
+      { name: "Nấm thủy mi – Thối mang – Lở loét", risk: w.temp <= 26 ? "Cao" : "Trung bình", rCls: w.temp <= 26 ? "risk-hi" : "risk-md",
+        sign: "Bông trắng mịn bám thân/vây khi giao mùa lạnh sáng sớm; mang nhợt nhiều nhớt.",
+        treat: "Đánh muối hột 2–3 kg/100m³ kết hợp vôi CaCO₃ nâng kiềm, cải thiện chất lượng nước định kỳ." },
+      { name: "Ký sinh trùng (Trùng bánh xe, Mỏ neo, Rận cá)", risk: "Trung bình", rCls: "risk-md",
+        sign: "Cá bơi lờ đờ, cọ mình vào bờ ao, tăng tiết nhớt, mang bám ký sinh.",
+        treat: "Thay 20–30% nước tầng mặt khi con nước sạch; dùng chế phẩm thảo dược hoặc đồng sunfat đúng liều lượng." },
+      { name: "Sốc phèn – Khí độc (NH₃/H₂S) & Nổi đầu thiếu oxy", risk: w.rainProb >= 40 ? "Cao" : "Trung bình", rCls: w.rainProb >= 40 ? "risk-hi" : "risk-md",
+        sign: "Cá nổi đầu đớp khí lúc 3h–6h sáng sau mưa dông hoặc khi thay nước bị phèn rửa trôi từ bờ.",
+        treat: "Rải vôi quanh bờ trước mưa, chạy quạt nước/sục khí ban đêm, tạt Yucca hấp thu khí độc và chế phẩm vi sinh xử lý đáy ao." }
+    ];
+    const jackfruitPests = [
+      { name: "Xơ đen trái Mít (Vi khuẩn Pantoea)", risk: w.rainProb >= 35 ? "Cao" : "Trung bình", rCls: w.rainProb >= 35 ? "risk-hi" : "risk-md",
+        sign: "Múi và xơ mít thâm đen bên trong dù vỏ ngoài ít biểu hiện, nặng vào mùa mưa.",
+        treat: "Tỉa cành tạo tán thoáng, bao trái sớm, bổ sung Canxi-Bo định kỳ và phun gốc đồng/vi khuẩn trước khi hoa nở." },
+      { name: "Nứt thân xì mủ & Thối rễ (Phytophthora)", risk: tide.isSpring ? "Cao" : "Trung bình", rCls: tide.isSpring ? "risk-hi" : "risk-md",
+        sign: "Vỏ thân nứt chảy nhựa nâu, lá vàng rụng nhanh khi ngập triều cường.",
+        treat: "Đắp mô cao thoát nước tốt, quét gốc bằng Metalaxyl hoặc Phosphonate định kỳ 2 lần/năm." }
+    ];
+
+    const filterBtns = [
+      { k: "all", l: "Tất cả (6)" }, { k: "insect", l: "Sâu & Rầy" },
+      { k: "fungus", l: "Nấm & Vi khuẩn" }, { k: "snail", l: "Ốc & Chuột" }
+    ];
+    const filteredRice = state.ricePestFilter === "all" ? ricePests : ricePests.filter(p => p.cat === state.ricePestFilter);
+    const renderPestList = list => list.map(p =>
+      '<div class="pest-card">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px">' +
+          '<strong style="font-size:13px">' + p.name + '</strong>' +
+          '<span class="risk-badge ' + p.rCls + '">Nguy cơ ' + p.risk + '</span>' +
+        '</div>' +
+        (p.stage ? '<div style="font-size:11.5px;color:#166534;font-weight:700;margin-bottom:3px">📌 Giai đoạn: ' + p.stage + '</div>' : '') +
+        '<div style="font-size:12px;color:#374151;margin-bottom:3px"><strong>Dấu hiệu:</strong> ' + p.sign + '</div>' +
+        '<div style="font-size:12px;color:#0f172a"><strong>Phòng trị:</strong> ' + p.treat + '</div>' +
+      '</div>'
+    ).join("");
+
+    let body = "";
+    if (state.agriTab === "rice") {
+      body = '<div class="metric-grid-2">' +
+        '<div class="metric-box"><div class="metric-lbl">1️⃣ Làm đất & Sạ</div><div class="metric-note">Cày ải phơi đất 14 ngày, sạ thưa 80–100 kg/ha, quản lý ốc bươu vàng sớm.</div></div>' +
+        '<div class="metric-box"><div class="metric-lbl">2️⃣ Đẻ nhánh</div><div class="metric-note">Tưới ướt khô xen kẽ giúp rễ ăn sâu, bón đón nhánh cân đối N-P-K.</div></div>' +
+        '<div class="metric-box"><div class="metric-lbl">3️⃣ Đòng – Trổ</div><div class="metric-note">Giữ nước ổn định 3–5 cm, bón đón đòng theo bảng so màu lá, ngừa đạo ôn cổ bông.</div></div>' +
+        '<div class="metric-box"><div class="metric-lbl">4️⃣ Chín – Thu hoạch</div><div class="metric-note">Rút cạn nước trước gặt 10 ngày để đất cứng, máy gặt đập hoạt động ít hao hụt.</div></div>' +
+      '</div>' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin:10px 0 4px">' +
+        '<strong style="font-size:13px;color:#166534">🛡️ Dịch Hại Cho Cây Lúa (ĐBSCL)</strong>' +
+        '<button class="btn-chip" data-agri-tab="pest">🐟 Xem bệnh Cá →</button>' +
+      '</div>' +
+      '<div class="chip-row">' + filterBtns.map(f =>
+        '<button class="filter-chip ' + (state.ricePestFilter === f.k ? "active" : "") + '" data-rice-filter="' + f.k + '">' + f.l + '</button>'
+      ).join("") + '</div>' +
+      renderPestList(filteredRice);
+    } else if (state.agriTab === "jackfruit") {
+      body = '<div class="alert-box alert-green"><strong>🍈 Chăm sóc Mít Thái / Mít Ruột Đỏ Tháp Mười:</strong> Quản lý mực nước mương thấp hơn mặt mô tối thiểu 50–60 cm. Giai đoạn nuôi trái bổ sung Kali & Canxi-Bo giúp lên màu cơm đẹp, hạn chế xơ đen.</div>' +
+        renderPestList(jackfruitPests);
+    } else {
+      body = '<div style="font-weight:800;color:#0284c7;margin:4px 0 6px">🐟 Nhóm Bệnh Cá Nuôi (Ao, Mương, Ruộng)</div>' +
+        renderPestList(fishDiseases) +
+        '<div style="font-weight:800;color:#166534;margin:10px 0 6px">🌾 Dịch Hại Lúa Nước Trọng Điểm</div>' +
+        renderPestList(ricePests) +
+        '<div style="font-weight:800;color:#92400e;margin:10px 0 6px">🍈 Bệnh Hại Cây Mít</div>' +
+        renderPestList(jackfruitPests);
+    }
+
+    return '<div class="subtabs">' +
+      '<button class="subtab-btn ' + (state.agriTab === "rice" ? "active" : "") + '" data-agri-tab="rice">🌾 Lúa & Nước</button>' +
+      '<button class="subtab-btn ' + (state.agriTab === "jackfruit" ? "active" : "") + '" data-agri-tab="jackfruit">🍈 Cây Mít</button>' +
+      '<button class="subtab-btn ' + (state.agriTab === "pest" ? "active" : "") + '" data-agri-tab="pest">🐛 Dịch Hại</button>' +
+    '</div>' + body;
+  }
+
+  // BUILD SOLAR SURVEY BODY (PRO)
+  function buildSolarBody(dateObj, st, w) {
+    const s = getSolarAnalysis(dateObj, st, w);
+    const kwpBtns = [3, 5, 8, 10].map(k =>
+      '<button class="filter-chip ' + (state.solarKwp === k ? "active" : "") + '" data-solar-kwp="' + k + '">' + k + ' kWp</button>'
+    ).join("");
+    return '<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:10px;text-align:center;margin-bottom:10px">' +
+      '<svg viewBox="0 0 240 120" style="width:100%;max-width:260px;height:auto">' +
+        '<path d="M 24 102 A 96 84 0 0 1 216 102" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="5 4"/>' +
+        '<line x1="16" y1="102" x2="224" y2="102" stroke="#cbd5e1" stroke-width="1.5"/>' +
+        '<circle cx="120" cy="22" r="10" fill="#f59e0b"/><text x="120" y="26" text-anchor="middle" font-size="11">☀️</text>' +
+        '<line x1="120" y1="102" x2="120" y2="48" stroke="#166534" stroke-width="3" marker-end="url(#arr)"/>' +
+        '<defs><marker id="arr" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="#166534"/></marker></defs>' +
+        '<text x="20" y="116" font-size="10" fill="#475569" font-weight="700">Đông (Mọc ~06:05)</text>' +
+        '<text x="120" y="116" text-anchor="middle" font-size="10" fill="#166534" font-weight="800">Hướng pin: Nam 180°</text>' +
+        '<text x="222" y="116" text-anchor="end" font-size="10" fill="#475569" font-weight="700">Tây (Lặn ~17:55)</text>' +
+      '</svg>' +
+      '<div style="font-size:11px;color:#475569;font-weight:700">Tọa độ khảo sát: ' + st.short + ' (' + st.lat.toFixed(3) + '°N, ' + st.lon.toFixed(3) + '°E)</div>' +
+    '</div>' +
+    '<div class="metric-grid-2">' +
+      '<div class="metric-box"><div class="metric-lbl">🧭 Hướng quay mặt pin</div><div class="metric-val" style="font-size:12.5px">' + s.panelDir + '</div></div>' +
+      '<div class="metric-box"><div class="metric-lbl">📐 Góc nghiêng quanh năm</div><div class="metric-val">' + s.optYear + '°</div><div class="metric-note">Tự trôi bụi & thoát nước mưa</div></div>' +
+      '<div class="metric-box"><div class="metric-lbl">📅 Góc tối ưu hôm nay</div><div class="metric-val">' + s.optToday + '°</div><div class="metric-note">Xích vĩ Mặt Trời ' + s.decl + '°</div></div>' +
+      '<div class="metric-box"><div class="metric-lbl">⚡ Giờ nắng đỉnh (PSH)</div><div class="metric-val">' + s.psh + ' giờ</div><div class="metric-note">Khung vàng: 09:00 – 15:00</div></div>' +
+    '</div>' +
+    '<div style="font-weight:800;font-size:12.5px;margin:8px 0 4px">📏 Bảng 6 khung giờ nắng & Tỷ lệ đổ bóng (trên 1m vật cản)</div>' +
+    '<table class="data-table"><thead><tr><th>Giờ</th><th>Phương vị</th><th>Góc cao</th><th>Bóng / 1m</th><th>Hướng bóng</th></tr></thead><tbody>' +
+      s.hours.map(r => '<tr><td><strong>' + r.h + '</strong></td><td>' + r.az + '</td><td>' + r.alt + '</td><td><strong>' + r.shadow + '</strong></td><td>' + r.shDir + '</td></tr>').join("") +
+    '</tbody></table>' +
+    '<div style="font-weight:800;font-size:12.5px;margin:10px 0 4px">🔋 Ước tính nhanh sản lượng giàn pin Solar</div>' +
+    '<div class="chip-row">' + kwpBtns + '</div>' +
+    '<div class="metric-grid-2">' +
+      '<div class="metric-box"><div class="metric-lbl">Sản lượng hôm nay</div><div class="metric-val" style="color:#166534">' + s.dailyKwh + ' kWh</div><div class="metric-note">Đã tính hao hụt 20% & mây</div></div>' +
+      '<div class="metric-box"><div class="metric-lbl">Trung bình tháng</div><div class="metric-val">' + s.monthKwh + ' kWh</div><div class="metric-note">Tiết kiệm ~' + s.savingVnd + 'đ</div></div>' +
+    '</div>' +
+    '<div class="alert-box alert-green"><strong>🛠️ Kỹ thuật lắp đặt Miền Tây:</strong> Khoảng cách an toàn tránh bóng đổ giờ vàng (09h–15h) tối thiểu <strong>' + s.safeDist + ' × chiều cao vật cản</strong> (bồn nước, cây dừa, mái tôn bên cạnh). Dùng khung nhôm anodized & tiếp địa chống sét đầy đủ.</div>';
+  }
+
+  // BUILD VIETNAM MAP WIDGET 5x3 HTML (MATCHING SCREENSHOT)
+  function buildVietnamMapWidgetHTML() {
+    const now = new Date();
+    const info = getDayInfo(now);
+    const st = getStation();
+    const w = getWeatherData();
+    const wi = wmoInfo(w.code);
+    const hr = now.getHours();
+    const greet = hr < 11 ? "Buổi sáng an lành" : hr < 14 ? "Buổi trưa thư thái" : hr < 18 ? "Buổi chiều bình an" : "Buổi tối ấm áp";
+    const hhmm = (hr < 10 ? "0" : "") + hr + ":" + (now.getMinutes() < 10 ? "0" : "") + now.getMinutes();
+    const evs = getUpcomingCountdownList().slice(0, 2);
+    const weekNum = getISOWeek(now);
+    const proverb = PROVERBS[now.getDay()];
+    const tToi = (w.hourly[4] && w.hourly[4].t) || 26;
+    const tDem = (w.hourly[5] && w.hourly[5].t) || 24;
+    const tSang = (w.hourly[0] && w.hourly[0].t) || 25;
+
+    return '<div class="vn-widget-card">' +
+      '<div style="display:flex;justify-content:space-between;align-items:flex-start">' +
+        '<div>' +
+          '<div style="font-weight:800;font-size:15px">' + greet + '</div>' +
+          '<div style="font-size:11.5px;opacity:0.92;font-style:italic">“ ' + proverb + ' ”</div>' +
+        '</div>' +
+        '<div style="font-size:32px;font-weight:900;line-height:1;letter-spacing:-0.5px">' + hhmm + '</div>' +
+      '</div>' +
+      '<div style="display:grid;grid-template-columns:1.25fr 0.95fr;gap:8px;align-items:center;margin:10px 0">' +
+        '<div>' +
+          '<div style="display:flex;align-items:center;gap:10px">' +
+            '<div class="day-3d">' + info.dd + '</div>' +
+            '<div>' +
+              '<div style="font-size:16px;font-weight:800">' + info.weekday + '</div>' +
+              '<div style="font-size:12px;font-weight:700;opacity:0.95">W' + weekNum + ' · T' + info.mm + '/' + info.yy + '</div>' +
+              '<div style="font-size:12px;opacity:0.92">ÂL ' + info.lunar.day + '/' + info.lunar.month + ' · ' + info.yearCC + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div style="margin-top:10px;font-size:11.5px;line-height:1.55">' +
+            evs.map((e, idx) => '<div><span style="color:' + (idx === 0 ? "#fb923c" : "#60a5fa") + '">●</span> <strong>' + e.ddmm + '</strong> · ' + e.title + '</div>').join("") +
+          '</div>' +
+        '</div>' +
+        '<div style="text-align:center;position:relative">' +
+          '<svg viewBox="0 0 130 200" style="width:100%;max-width:130px;height:auto;filter:drop-shadow(0 3px 6px rgba(0,0,0,0.35))">' +
+            '<defs><linearGradient id="vnGrad" x1="0" y1="0" x2="0" y2="1">' +
+              '<stop offset="0%" stop-color="#34d399"/><stop offset="55%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#6366f1"/>' +
+            '</linearGradient></defs>' +
+            '<path d="M46,12 L58,10 L66,18 L72,28 L66,35 L58,40 L54,50 L62,64 L74,80 L84,96 L88,116 L84,136 L76,154 L66,166 L54,174 L46,186 L39,181 L44,168 L36,164 L44,154 L56,144 L66,130 L70,114 L64,96 L52,78 L42,62 L44,48 L36,36 L34,24 Z" fill="url(#vnGrad)" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round"/>' +
+            '<circle cx="30" cy="170" r="2.2" fill="#e0f2fe"/><circle cx="67" cy="177" r="1.6" fill="#e0f2fe"/>' +
+            '<g fill="#ffffff">' +
+              '<circle cx="96" cy="86" r="1.5"/><circle cx="101" cy="89" r="1.2"/><circle cx="98" cy="93" r="1.2"/>' +
+              '<text x="98" y="80" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff">Hoàng Sa</text>' +
+              '<circle cx="105" cy="144" r="1.5"/><circle cx="111" cy="148" r="1.3"/><circle cx="102" cy="151" r="1.2"/><circle cx="109" cy="155" r="1.3"/>' +
+              '<text x="106" y="166" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff">Trường Sa</text>' +
+            '</g>' +
+            '<circle cx="' + st.mapX + '" cy="' + st.mapY + '" r="8" fill="rgba(251,191,36,0.42)"/>' +
+            '<circle cx="' + st.mapX + '" cy="' + st.mapY + '" r="3.6" fill="#fbbf24" stroke="#fff" stroke-width="1.2"/>' +
+          '</svg>' +
+          '<div style="font-size:12px;font-weight:800;margin-top:-6px"><span style="color:#fbbf24">●</span> ' + st.short.split(",")[0] + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="vn-widget-glass" style="display:grid;grid-template-columns:1.35fr 1fr 1fr 1fr;gap:6px;align-items:center">' +
+        '<div style="display:flex;align-items:center;gap:6px">' +
+          '<span style="font-size:24px">' + wi.ico + '</span>' +
+          '<div><div style="font-size:20px;font-weight:900;line-height:1">' + w.temp + '°</div>' +
+          '<div style="font-size:10px;opacity:0.9">' + wi.txt + '<br>' + w.max + '°/' + w.min + '° · ẩm ' + w.hum + '%</div></div>' +
+        '</div>' +
+        '<div style="text-align:center;font-size:11px"><div style="opacity:0.88">Tối</div><div>☁️</div><strong>' + tToi + '°</strong></div>' +
+        '<div style="text-align:center;font-size:11px"><div style="opacity:0.88">Đêm</div><div>🌙</div><strong>' + tDem + '°</strong></div>' +
+        '<div style="text-align:center;font-size:11px"><div style="opacity:0.88">Sáng</div><div>⛅</div><strong>' + tSang + '°</strong></div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function buildWidgetPreviewHTML(widgetObj) {
+    if (widgetObj.id === "vietnam_map_5x3") return buildVietnamMapWidgetHTML();
+    const now = new Date();
+    const info = getDayInfo(now);
+    const w = getWeatherData();
+    const wi = wmoInfo(w.code);
+    const hhmm = now.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
+    const ev = getUpcomingCountdownList()[0];
+    return '<div style="border-radius:20px;padding:14px;color:#fff;background:linear-gradient(135deg,#166534,#0f766e,#0284c7);box-shadow:0 8px 22px rgba(0,0,0,0.18)">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center">' +
+        '<div><div style="font-size:11px;opacity:0.85">' + widgetObj.name + ' (' + widgetObj.size + ')</div>' +
+        '<div style="font-size:28px;font-weight:900;line-height:1.1">' + info.dd + '/' + info.mm + ' · ' + info.weekday + '</div>' +
+        '<div style="font-size:12px;opacity:0.92">Âm lịch ' + info.lunar.day + '/' + info.lunar.month + ' · ' + info.dayCC + '</div></div>' +
+        '<div style="text-align:right"><div style="font-size:24px;font-weight:900">' + hhmm + '</div><div>' + wi.ico + ' ' + w.temp + '°C</div></div>' +
+      '</div>' +
+      (ev ? '<div style="margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.22);font-size:12px">⏳ Còn <strong>' + ev.daysLeft + ' ngày</strong> tới ' + ev.title + ' (' + ev.ddmm + ')</div>' : '') +
+    '</div>';
+  }
+
+  // RENDER TAB 1: CALENDAR
+  function renderCalendarTab() {
+    const d = state.selectedDate;
+    const info = getDayInfo(d);
+    const st = getStation();
+    const w = getWeatherData();
+    const wi = wmoInfo(w.code);
+    const tide = getTideInfo(info, st);
+    const pro = isPro();
+    const sceneIdx = state.sceneIndex !== null ? state.sceneIndex : ((info.dd - 1) % SCENES_31.length);
+    const scene = SCENES_31[sceneIdx] || SCENES_31[0];
+    const shortPlace = scene.name.split(",")[0];
+    const quoteIdx = info.dow === 0 ? 6 : info.dow - 1;
+    const analyzed = getMonthAnalyzedDays(info.yy, info.mm);
+
+    const acc = (key, ico, title, sub, proOnly, bodyHtml) => {
+      const locked = proOnly && !pro;
+      const isOpen = !!state.openAcc[key];
+      return '<div class="acc-card ' + (isOpen ? "open" : "") + '" data-acc="' + key + '">' +
+        '<button class="acc-head" data-acc-toggle="' + key + '">' +
+          '<div class="acc-icon">' + ico + '</div>' +
+          '<div class="acc-meta">' +
+            '<div class="acc-title">' + title + (locked ? ' <span class="pro-tag">🔒 Pro</span>' : '') + '</div>' +
+            '<div class="acc-sub">' + (locked ? "Mở khóa Bản Quyền Pro để xem chi tiết" : sub) + '</div>' +
+          '</div>' +
+          '<div class="acc-chevron">▼</div>' +
+        '</button>' +
+        '<div class="acc-body">' + (locked ? buildLockHTML(title) : bodyHtml) + '</div>' +
+      '</div>';
+    };
+
+    const tideBody = '<div class="alert-box ' + (tide.isSpring ? "alert-amber" : "alert-green") + '"><strong>🌊 ' + tide.phaseLabel + '</strong> • Trạng thái hiện tại: <strong>' + tide.status + '</strong></div>' +
+      '<div class="metric-grid-3">' +
+        '<div class="metric-box"><div class="metric-lbl">⬆️ Đỉnh triều 1</div><div class="metric-val">' + tide.high1 + '</div><div class="metric-note">~' + tide.peakCm + ' cm</div></div>' +
+        '<div class="metric-box"><div class="metric-lbl">⬇️ Chân triều</div><div class="metric-val">' + tide.low1 + '</div><div class="metric-note">Nước ròng sâu</div></div>' +
+        '<div class="metric-box"><div class="metric-lbl">⬆️ Đỉnh triều 2</div><div class="metric-val">' + tide.high2 + '</div><div class="metric-note">Con nước đêm</div></div>' +
+      '</div>' +
+      '<div class="alert-box alert-blue"><strong>📌 Ghi chú địa phương (' + st.canal + '):</strong> ' + tide.advice + '</div>';
+
+    const windBody = '<div class="metric-grid-2">' +
+      '<div class="metric-box"><div class="metric-lbl">🧭 Hướng gió chính</div><div class="metric-val">' + degToCompass(w.windDir) + ' (' + w.windDir + '°)</div></div>' +
+      '<div class="metric-box"><div class="metric-lbl">💨 Sức gió & Gió giật</div><div class="metric-val">' + w.wind + ' km/h</div><div class="metric-note">Giật tối đa ' + w.gust + ' km/h</div></div>' +
+    '</div>' +
+    '<div class="alert-box ' + (w.gust >= 30 ? "alert-amber" : "alert-green") + '"><strong>🌾 Tư vấn phun xịt & đi sông:</strong> ' +
+      (w.gust >= 30 ? "Gió giật khá mạnh: hạn chế phun thuốc BVTV bằng máy bay/bình xịt để tránh bay tạt, chằng néo tấm pin Solar và ghe xuồng." : "Gió nhẹ êm: thuận lợi phun xịt sáng sớm hoặc chiều mát và di chuyển đường thủy.") +
+    '</div>';
+
+    const ngochapBody = '<div class="metric-grid-2">' +
+      '<div class="metric-box"><div class="metric-lbl">📜 Thần Sát</div><div class="metric-val" style="font-size:13px">' + info.thanSat.name + '</div></div>' +
+      '<div class="metric-box"><div class="metric-lbl">⭐ Nhị Thập Bát Tú</div><div class="metric-val" style="font-size:13px">' + info.sao + '</div></div>' +
+      '<div class="metric-box"><div class="metric-lbl">🧭 Hỷ Thần</div><div class="metric-val" style="font-size:13px">' + info.hyThan + '</div></div>' +
+      '<div class="metric-box"><div class="metric-lbl">💰 Tài Thần</div><div class="metric-val" style="font-size:13px">' + info.taiThan + '</div></div>' +
+    '</div>' +
+    '<div class="alert-box alert-green"><strong>✅ Việc nên làm:</strong> ' + (info.isGoodDay ? "Cúng tế, xuất hành, ký kết, lắp đặt điện mặt trời, khai trương, xuống giống." : "Dọn dẹp, chăm sóc vườn tược, bảo dưỡng thiết bị, việc thường nhật.") + '</div>' +
+    '<div class="alert-box alert-amber"><strong>⛔ Việc nên kỵ:</strong> ' + (info.badReasons.length ? "Hạn chế động thổ lớn, cưới hỏi, ký hợp đồng lớn (" + info.badReasons.join(", ") + ")." : "Tránh tranh chấp và xuất hành giờ Hắc Đạo.") + '</div>';
+
+    const goodDaysBody = '<div style="font-size:12px;color:#475569;margin-bottom:8px">Có <strong>' + analyzed.good.length + ' ngày đẹp</strong> trong tháng ' + info.mm + '/' + info.yy + ' (chạm để xem tờ lịch):</div>' +
+      analyzed.good.map(g =>
+        '<div data-jump-date="' + g.yy + '-' + g.mm + '-' + g.dd + '" style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:10px;margin-bottom:6px;cursor:pointer;font-size:12.5px">' +
+          '<span><strong>' + g.dd + '/' + g.mm + '</strong> (' + g.weekday + ') • ÂL ' + g.lunar.day + '/' + g.lunar.month + '</span>' +
+          '<span style="color:#166534;font-weight:800">' + g.dayCC + ' ›</span>' +
+        '</div>'
+      ).join("");
+
+    const badDaysBody = '<div style="font-size:12px;color:#475569;margin-bottom:8px">Các ngày xấu / đại kỵ trong tháng ' + info.mm + '/' + info.yy + ':</div>' +
+      analyzed.bad.slice(0, 14).map(b =>
+        '<div data-jump-date="' + b.yy + '-' + b.mm + '-' + b.dd + '" style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:#fef2f2;border:1px solid #fecaca;border-radius:10px;margin-bottom:6px;cursor:pointer;font-size:12.5px">' +
+          '<span><strong>' + b.dd + '/' + b.mm + '</strong> • ÂL ' + b.lunar.day + '/' + b.lunar.month + '</span>' +
+          '<span style="color:#991b1b;font-weight:700;font-size:11.5px">' + b.badReasons.slice(0, 2).join(", ") + '</span>' +
+        '</div>'
+      ).join("");
+
+    return '<div class="card hero-card">' +
+      '<div class="hero-photo-wrap" style="background:' + scene.grad + '">' +
+        (scene.img ? '<img src="' + scene.img + '" alt="' + scene.name + '" onerror="this.style.display=\'none\'">' : '') +
+        '<div class="hero-photo-overlay"></div>' +
+        '<div class="hero-nav-arrows">' +
+          '<button class="hero-arrow-btn" id="btnPrevDay">‹</button>' +
+          '<button class="hero-month-pill" id="btnPickMonth">Tháng ' + info.mm + ' / ' + info.yy + '</button>' +
+          '<button class="hero-arrow-btn" id="btnNextDay">›</button>' +
+        '</div>' +
+        '<div class="hero-big-day ' + (info.dow === 0 ? "sunday" : "") + '">' + info.dd + '</div>' +
+        '<div class="hero-bottom-bar">' +
+          '<button class="hero-pill" id="btnHeroPlace">📍 ' + shortPlace + '</button>' +
+          '<button class="hero-pill hero-pill-weather" id="btnHeroWeather">' + wi.ico + ' ' + w.temp + '°C·' + w.rainProb + '%</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="hero-body">' +
+        '<p class="daily-quote">“' + QUOTES[quoteIdx] + '”</p>' +
+        '<div class="weekday-ribbon-wrap"><div class="weekday-ribbon">' + info.weekday + '</div></div>' +
+        '<div class="calendar-3col">' +
+          '<div class="canchi-list">' +
+            '<div class="canchi-item"><span class="cc-dot cc-y">N</span><span class="cc-text">Năm ' + info.yearCC + '</span></div>' +
+            '<div class="canchi-item"><span class="cc-dot cc-m">T</span><span class="cc-text">Tháng ' + info.monthCC + '</span></div>' +
+            '<div class="canchi-item"><span class="cc-dot cc-d">N</span><span class="cc-text">Ngày ' + info.dayCC + '</span></div>' +
+            '<div class="canchi-item"><span class="cc-dot cc-h">G</span><span class="cc-text">Giờ ' + info.hourCC + '</span></div>' +
+          '</div>' +
+          '<div class="lunar-center">' +
+            '<div class="lunar-lbl">ÂM LỊCH</div>' +
+            '<div class="lunar-day-num">' + info.lunar.day + '</div>' +
+            '<div class="lunar-month-txt">THÁNG ' + (LUNAR_MONTH_NAMES[info.lunar.month] || info.lunar.month) + (info.lunar.leap ? " NHUẬN" : "") + '</div>' +
+            '<div class="lunar-size-txt">(tháng ' + (info.lunar.monthDays >= 30 ? "đủ" : "thiếu") + ')</div>' +
+          '</div>' +
+          '<div class="right-info">' +
+            '<div class="right-info-title">GIỜ HOÀNG ĐẠO</div>' +
+            '<div class="right-info-hours">' + info.gioHD.join(", ") + '</div>' +
+            '<div class="right-info-meta">Trực: <strong>' + info.truc + '</strong><br>Tiết: <strong>' + info.tiet + '</strong><br>Xung: <strong>' + info.xung + '</strong></div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="hero-footer-row">' +
+          '<div class="star-pill ' + (info.thanSat.good ? "" : "hacdao") + '">' + info.thanSat.name + '</div>' +
+          '<button class="detail-link" id="btnDayDetail">Chi tiết ›</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>' +
+    acc("weather", wi.ico, "Thời Tiết & Mưa", st.short + " • " + w.temp + "°C • Ẩm " + w.hum + "% • Mưa " + w.rainProb + "%", false, buildWeatherBody(w, st)) +
+    acc("tide", "📍", "Thủy Triều Địa Phương", st.canal + " • " + tide.status, false, tideBody) +
+    acc("wind", "🌬️", "Hướng Gió & Sức Gió", "Gió " + degToCompass(w.windDir) + " (" + w.windDir + "°) • " + w.wind + " km/h • Giật " + w.gust + " km/h", true, windBody) +
+    acc("agri", "🌾", "Nông Vụ Miền Tây", "Lúa nước 4 giai đoạn • Cây Mít • Dịch hại lúa & cá nuôi", true, buildAgriBody(w, info, tide)) +
+    acc("solar", "☀️", "Hướng Nắng & Mặt Trời (Solar)", "Khảo sát hướng pin, góc nghiêng, bóng đổ & sản lượng kWp", true, buildSolarBody(d, st, w)) +
+    acc("ngochap", "📜", "Ngọc Hạp • Nên / Kỵ", "Trực " + info.truc + " • Sao " + info.sao + " • Xuất hành " + info.hyThan, true, ngochapBody) +
+    acc("gooddays", "✨", "Ngày Đẹp Trong Tháng", analyzed.good.length + " ngày Hoàng Đạo đẹp trong tháng " + info.mm + "/" + info.yy, true, goodDaysBody) +
+    acc("baddays", "⚠️", "Ngày Xấu & Đại Kỵ", analyzed.bad.length + " ngày cần lưu ý trong tháng " + info.mm + "/" + info.yy, true, badDaysBody);
+  }
+
+  // RENDER TAB 2: MONTH
+  function renderMonthTab() {
+    const d = state.selectedDate;
+    const yy = d.getFullYear(), mm = d.getMonth() + 1;
+    const firstDow = new Date(yy, mm - 1, 1).getDay();
+    const offset = firstDow === 0 ? 6 : firstDow - 1;
+    const totalDays = new Date(yy, mm, 0).getDate();
+    const today = new Date();
+    const pro = isPro();
+    let cells = "";
+    for (let i = 0; i < offset; i++) cells += '<div class="cal-cell empty"></div>';
+    for (let day = 1; day <= totalDays; day++) {
+      const dt = new Date(yy, mm - 1, day);
+      const inf = getDayInfo(dt);
+      const isSel = day === d.getDate();
+      const isTod = day === today.getDate() && mm === (today.getMonth() + 1) && yy === today.getFullYear();
+      let dim = "";
+      if (pro && state.monthFilter === "good" && !inf.isGoodDay) dim = "opacity:0.28;";
+      if (pro && state.monthFilter === "bad" && inf.badReasons.length === 0) dim = "opacity:0.28;";
+      const lTxt = inf.lunar.day === 1 ? (inf.lunar.day + "/" + inf.lunar.month) : String(inf.lunar.day);
+      cells += '<div class="cal-cell ' + (isSel ? "selected" : "") + ' ' + (isTod ? "today" : "") + '" style="' + dim + '" data-pick-day="' + day + '">' +
+        '<div class="s-day" style="' + (inf.dow === 0 && !isSel ? "color:#dc2626" : "") + '">' + day + '</div>' +
+        '<div class="l-day">' + lTxt + '</div>' +
+        '<div class="cal-dot ' + (inf.thanSat.good ? "dot-good" : "dot-bad") + '"></div>' +
+      '</div>';
+    }
+    return '<div class="card">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">' +
+        '<button class="btn-outline" id="btnPrevMonth">‹ Tháng trước</button>' +
+        '<strong style="font-size:15px;color:#166534">Tháng ' + mm + ' / ' + yy + '</strong>' +
+        '<button class="btn-outline" id="btnNextMonth">Tháng sau ›</button>' +
+      '</div>' +
+      '<div style="display:flex;gap:6px;margin-bottom:8px">' +
+        '<button class="filter-chip ' + (state.monthFilter === "all" ? "active" : "") + '" data-mfilter="all">Tất cả</button>' +
+        '<button class="filter-chip ' + (state.monthFilter === "good" ? "active" : "") + '" data-mfilter="good">✨ Ngày đẹp ' + (pro ? "" : "🔒") + '</button>' +
+        '<button class="filter-chip ' + (state.monthFilter === "bad" ? "active" : "") + '" data-mfilter="bad">⚠️ Ngày xấu ' + (pro ? "" : "🔒") + '</button>' +
+      '</div>' +
+      '<div class="cal-grid">' +
+        ["T2","T3","T4","T5","T6","T7","CN"].map(x => '<div class="cal-dow">' + x + '</div>').join("") + cells +
+      '</div>' +
+      '<div style="font-size:11.5px;color:#64748b;margin-top:10px;display:flex;gap:14px">' +
+        '<span><span style="color:#16a34a">●</span> Hoàng Đạo</span><span><span style="color:#94a3b8">●</span> Hắc Đạo</span><span>Chạm ngày bất kỳ để mở Tờ Lịch</span>' +
+      '</div>' +
+    '</div>';
+  }
+
+  // RENDER TAB 3: LOOKUP (PRO)
+  function renderLookupTab() {
+    if (!isPro()) return '<div class="card">' + buildLockHTML("Tra Cứu & Đổi Ngày Âm Dương") + '</div>';
+    const d = state.selectedDate;
+    const val = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    const info = getDayInfo(d);
+    return '<div class="card">' +
+      '<div style="font-weight:800;font-size:15px;color:#166534;margin-bottom:8px">🔍 Đổi Ngày Dương Lịch → Âm Lịch</div>' +
+      '<div class="input-row"><input type="date" class="text-input" id="inpLookupDate" value="' + val + '"><button class="btn-primary" id="btnDoLookup">Xem ngày</button></div>' +
+      '<div class="alert-box alert-green" style="margin-top:10px">' +
+        '<strong>Dương lịch:</strong> ' + info.weekday + ', ' + info.dd + '/' + info.mm + '/' + info.yy + '<br>' +
+        '<strong>Âm lịch:</strong> ' + info.lunar.day + '/' + info.lunar.month + '/' + info.lunar.year + ' (Năm ' + info.yearCC + ')<br>' +
+        '<strong>Can Chi:</strong> Ngày ' + info.dayCC + ', Tháng ' + info.monthCC + ' • ' + info.thanSat.name +
+      '</div>' +
+    '</div>' +
+    '<div class="card">' +
+      '<div style="font-weight:800;font-size:15px;color:#166534;margin-bottom:8px">☀️ Tìm Ngày Đẹp Tháng ' + info.mm + '/' + info.yy + '</div>' +
+      getMonthAnalyzedDays(info.yy, info.mm).good.slice(0, 8).map(g =>
+        '<div data-jump-date="' + g.yy + '-' + g.mm + '-' + g.dd + '" style="display:flex;justify-content:space-between;padding:8px 10px;background:#f8fafc;border-radius:10px;margin-bottom:6px;cursor:pointer;font-size:12.5px">' +
+          '<span><strong>' + g.dd + '/' + g.mm + '</strong> (' + g.weekday + ') • ÂL ' + g.lunar.day + '/' + g.lunar.month + '</span>' +
+          '<span style="color:#166534;font-weight:800">' + g.truc + ' • Xem ›</span>' +
+        '</div>'
+      ).join("") +
+    '</div>';
+  }
+
+  // RENDER TAB 4: EVENTS (PRO)
+  function renderEventsTab() {
+    if (!isPro()) return '<div class="card">' + buildLockHTML("Quản Lý Sự Kiện & Đếm Ngược") + '</div>';
+    const list = getUpcomingCountdownList();
+    return '<div class="card">' +
+      '<div style="font-weight:800;font-size:15px;color:#166534;margin-bottom:8px">➕ Thêm Sự Kiện Cá Nhân / Nông Vụ</div>' +
+      '<input class="text-input" id="evTitle" placeholder="Tên sự kiện (VD: Bón phân đợt 2, Cúng giỗ...)">' +
+      '<div class="input-row">' +
+        '<input type="number" class="text-input" id="evDay" min="1" max="31" placeholder="Ngày" style="max-width:84px">' +
+        '<input type="number" class="text-input" id="evMonth" min="1" max="12" placeholder="Tháng" style="max-width:84px">' +
+        '<select class="select-input" id="evType"><option value="0">Dương lịch</option><option value="1">Âm lịch</option></select>' +
+      '</div>' +
+      '<button class="btn-primary" id="btnAddEvent" style="width:100%;margin-top:8px">💾 Lưu sự kiện</button>' +
+    '</div>' +
+    '<div class="card">' +
+      '<div style="font-weight:800;font-size:15px;color:#166534;margin-bottom:8px">⭐ Sự Kiện & Lễ Tết Sắp Tới</div>' +
+      list.slice(0, 12).map(e =>
+        '<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 10px;background:#f8fafc;border-radius:12px;margin-bottom:7px">' +
+          '<div><div style="font-weight:800;font-size:13px">' + e.title + '</div>' +
+          '<div style="font-size:11.5px;color:#64748b">' + e.ddmm + '/' + e.date.getFullYear() + ' • ' + e.lunarTxt + '</div></div>' +
+          '<div style="display:flex;align-items:center;gap:6px">' +
+            '<span class="pro-tag" style="background:#dcfce7;color:#166534;border-color:#86efac">' + (e.daysLeft === 0 ? "Hôm nay" : "Còn " + e.daysLeft + " ngày") + '</span>' +
+            (e.id ? '<button class="btn-chip" data-del-ev="' + e.id + '">✕</button>' : '') +
+          '</div>' +
+        '</div>'
+      ).join("") +
+    '</div>';
+  }
+
+  // RENDER TAB 5: SETTINGS
+  function renderSettingsTab() {
+    const st = getStation();
+    const pro = isPro();
+    const pctMap = { sm: "88%", md: "100%", lg: "116%" };
+    const modelTxt = getDeviceModelText();
+
+    const licenseDeviceHTML = state.realDeviceId
+      ? '<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px;margin-bottom:8px">' +
+          '<div style="font-size:11.5px;color:#64748b">Mã thiết bị thật (' + (state.deviceSource || "Đã xác nhận") + '):</div>' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:4px">' +
+            '<strong style="font-family:monospace;font-size:15px;color:#0f172a;word-break:break-all">' + state.realDeviceId + '</strong>' +
+            '<button class="btn-outline" id="btnCopyDevId">📋 Copy mã</button>' +
+          '</div>' +
+          '<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">' +
+            '<button class="btn-chip" id="btnCopyBuyMsg">💬 Copy tin nhắn mua Key</button>' +
+            '<button class="btn-chip" id="btnClearDevId">✏️ Đổi mã thật</button>' +
+          '</div>' +
+        '</div>'
+      : '<div class="alert-box alert-amber" style="margin-top:0"><strong>⚠️ Chưa đọc được Mã thiết bị thật (đã tắt hoàn toàn mã ảo).</strong> Khi đóng gói cài APK gắn cầu nối hệ thống, app sẽ tự động đọc đúng mã gốc của máy. Trên trình duyệt, vào <em>Cài đặt máy → Thông tin điện thoại → Số sê-ri</em> để nhập đối chiếu.</div>' +
+        '<div class="input-row">' +
+          '<input class="text-input" id="inpRealDevId" placeholder="Nhập Số Serial / Android ID thật">' +
+          '<button class="btn-primary" id="btnSaveRealId">Xác nhận</button>' +
+        '</div>';
+
+    return '<div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:10px">' +
+      '<div style="display:flex;align-items:center;gap:10px">' +
+        '<div id="secretAdminLogo" style="width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#166534,#0d9488);color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;cursor:pointer;user-select:none">🌿</div>' +
+        '<div><div style="font-weight:800;font-size:15px">Lịch Vạn Niên Miền Tây</div><div style="font-size:12px;color:#64748b">📍 ' + st.short + ' • ' + APP_VERSION + '</div></div>' +
+      '</div>' +
+      '<button class="btn-outline" id="btnTodaySet">Hôm nay</button>' +
+    '</div>' +
+
+    '<div class="card" id="licenseSection">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">' +
+        '<strong style="font-size:15px;color:#166534">🔑 Bản Quyền & Kích Hoạt Pro</strong>' +
+        '<span class="pro-tag" style="' + (pro ? "background:#dcfce7;color:#166534;border-color:#86efac" : "") + '">' + (pro ? "✓ Đã mở khóa Pro" : "Bản Miễn Phí") + '</span>' +
+      '</div>' +
+      licenseDeviceHTML +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0">' +
+        '<button class="btn-outline" id="btnScanNative">🔄 Quét lại Native</button>' +
+        '<button class="btn-outline" id="btnApkBridge">🛠️ Gắn Android ID cho APK</button>' +
+      '</div>' +
+      '<div style="font-size:12px;color:#475569;margin-bottom:8px">📱 Thiết bị: <strong>' + modelTxt + '</strong></div>' +
+      '<div class="input-row">' +
+        '<input class="text-input" id="inpLicenseKey" placeholder="Nhập Key Pro (VD: PRO-1Y-...)" value="' + (state.license.key || "") + '">' +
+        '<button class="btn-primary" id="btnActivateKey">Kích hoạt</button>' +
+      '</div>' +
+    '</div>' +
+
+    '<div class="card">' +
+      '<strong style="font-size:15px;color:#166534">🎛️ Tùy Chỉnh Ứng Dụng</strong>' +
+      '<div style="font-size:12.5px;font-weight:700;margin:10px 0 5px">📍 Trạm thời tiết & thủy triều Miền Tây:</div>' +
+      '<select class="select-input" id="selStation">' +
+        STATIONS.map(s => '<option value="' + s.id + '" ' + (s.id === state.stationId ? "selected" : "") + '>' + s.name + '</option>').join("") +
+      '</select>' +
+      '<div style="font-size:12.5px;font-weight:700;margin:12px 0 6px">🔤 Cỡ chữ hiển thị (' + pctMap[state.fontSize] + '):</div>' +
+      '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">' +
+        '<button class="btn-outline ' + (state.fontSize === "sm" ? "active" : "") + '" data-fs="sm">Nhỏ</button>' +
+        '<button class="btn-outline ' + (state.fontSize === "md" ? "active" : "") + '" data-fs="md">Vừa</button>' +
+        '<button class="btn-outline ' + (state.fontSize === "lg" ? "active" : "") + '" data-fs="lg">Lớn</button>' +
+      '</div>' +
+      '<button class="btn-outline" id="btnSoundToggle" style="width:100%;justify-content:space-between;margin-top:10px;padding:10px 12px">' +
+        '<span>🌊 Tiếng suối thư giãn</span><strong>' + (state.soundOn ? "🔊 Đang bật" : "🔇 Đang tắt") + '</strong>' +
+      '</button>' +
+      '<button class="btn-outline" id="btnSceneGallery" style="width:100%;justify-content:space-between;margin-top:8px;padding:10px 12px">' +
+        '<span>🖼️ Thư viện 31 cảnh sông nước thực tế</span><strong>' + (pro ? "Mở chọn ›" : "🔒 Khóa Pro") + '</strong>' +
+      '</button>' +
+    '</div>' +
+
+    '<div class="card">' +
+      '<div style="font-size:12px;font-weight:800;color:#64748b;letter-spacing:0.4px">THÊM WIDGET RA MÀN HÌNH CHÍNH</div>' +
+      '<div class="widget-grid">' +
+        WIDGET_CATALOG.map(wg =>
+          '<button class="widget-tile" data-widget-id="' + wg.id + '">' +
+            '<div class="widget-tile-name">' + wg.name + '</div>' +
+            '<div class="widget-tile-size">' + wg.size + '</div>' +
+          '</button>'
+        ).join("") +
+      '</div>' +
+      '<div style="font-size:12px;color:#64748b;margin-top:10px">Hoặc giữ lâu màn hình chính → Tiện ích (Widget) → Lịch Vạn Niên Miền Tây.</div>' +
+    '</div>' +
+
+    '<div class="card">' +
+      '<div style="font-size:12px;font-weight:800;color:#64748b;letter-spacing:0.4px;margin-bottom:8px">WIDGET ĐANG DÙNG</div>' +
+      (state.pinnedWidgets.length === 0
+        ? '<div style="font-size:13px;color:#64748b">Chưa có widget nào trên màn hình chính.</div>'
+        : state.pinnedWidgets.map(pid => {
+            const wg = WIDGET_CATALOG.find(x => x.id === pid);
+            if (!wg) return "";
+            return '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:#f8fafc;border-radius:12px;margin-bottom:6px">' +
+              '<div><strong>' + wg.name + '</strong> <span style="font-size:11.5px;color:#64748b">(' + wg.size + ')</span></div>' +
+              '<div style="display:flex;gap:6px"><button class="btn-chip" data-widget-id="' + wg.id + '">Xem</button><button class="btn-chip" data-unpin-widget="' + wg.id + '">Gỡ</button></div>' +
+            '</div>';
+          }).join("")) +
+    '</div>' +
+
+    '<div class="card">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">' +
+        '<strong style="font-size:15px;color:#166534">🔄 Cập Nhật & Lịch Sử Phát Triển</strong>' +
+        '<span class="pro-tag" style="background:#dcfce7;color:#166534;border-color:#86efac">Bản mới nhất</span>' +
+      '</div>' +
+      '<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px;margin-bottom:10px">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center">' +
+          '<div><div style="font-size:11.5px;color:#64748b">Phiên bản hiện tại</div><div style="font-size:18px;font-weight:900;color:#166534">' + APP_VERSION + '</div></div>' +
+          '<span class="pro-tag" style="background:#dcfce7;color:#166534">✓ Ổn định</span>' +
+        '</div>' +
+        '<div style="font-size:11.5px;color:#475569;margin-top:4px">📅 Phát hành: ' + APP_RELEASE_DATE + ' • Mã dựng: ' + APP_BUILD_ID + '<br>⏱️ Kiểm tra gần nhất: ' + state.lastUpdateCheck + '</div>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">' +
+          '<button class="btn-primary" id="btnCheckUpdate">🔄 Kiểm tra cập nhật</button>' +
+          '<button class="btn-outline" id="btnReloadStation">⚡ Tải lại trạm</button>' +
+        '</div>' +
+      '</div>' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">' +
+        '<strong style="font-size:13px">📜 Lịch sử các phiên bản</strong>' +
+        '<button class="btn-chip" id="btnToggleAllCL">Xem tất cả / Thu gọn</button>' +
+      '</div>' +
+      CHANGELOG.map(c =>
+        '<div class="cl-item">' +
+          '<div class="cl-head" data-cl-ver="' + c.ver + '"><span>' + c.ver + ' • ' + c.date + '</span><span style="font-size:11px;color:#64748b">' + (state.openChangelog[c.ver] ? "▲" : "▼") + '</span></div>' +
+          (state.openChangelog[c.ver] ? '<div class="cl-body"><ul>' + c.items.map(i => '<li>' + i + '</li>').join("") + '</ul></div>' : '') +
+        '</div>'
+      ).join("") +
+      '<div class="alert-box alert-blue" style="margin-top:10px">' +
+        '<strong>🚀 Lộ trình sắp tới:</strong> Đồng bộ nhắc lịch qua Zalo/Google Calendar, cảnh báo mặn – triều cường tự động theo xã.<br>' +
+        '<strong>💬 Góp ý & Hỗ trợ:</strong> Zalo <strong>' + AUTHOR_INFO.phone + '</strong> • Web: <strong>' + AUTHOR_INFO.web + '</strong>' +
+      '</div>' +
+    '</div>' +
+
+    '<div style="text-align:center;font-size:11.5px;color:#64748b;padding:8px 0 4px">' +
+      '<strong>' + AUTHOR_INFO.copyright + '</strong><br>Hotline/Zalo: ' + AUTHOR_INFO.phone + ' • ' + AUTHOR_INFO.web +
+    '</div>';
+  }
+
+  // ADMIN MODAL (TAP LOGO 4x)
+  function openAdminModal() {
+    const dev = state.realDeviceId || "TEST-SM-A908N";
+    const k1y = computeKeySignature(dev, "1Y");
+    const klt = computeKeySignature(dev, "LT");
+    openModal("🛡️ Bảng Quản Trị Admin (Mr. Nghi)",
+      '<div class="alert-box alert-green">Chế độ Admin dành cho chủ sở hữu <strong>Linh Kiện Pin Tháp Mười</strong>.</div>' +
+      '<button class="btn-primary" id="btnToggleAdminPro" style="width:100%;margin-bottom:12px">' + (state.adminForcePro ? "🔓 Tắt chế độ thử nghiệm Pro" : "🔑 Bật ngay chế độ Pro (Test)") + '</button>' +
+      '<div style="font-weight:800;font-size:13px;margin-bottom:6px">Tạo Key Pro theo Mã thiết bị thật của khách:</div>' +
+      '<div class="input-row"><input class="text-input" id="adminDevInput" value="' + dev + '"><button class="btn-outline" id="btnGenKeys">Tạo Key</button></div>' +
+      '<div id="adminKeyOut" style="margin-top:10px;background:#f8fafc;border-radius:12px;padding:10px;font-size:12.5px">' +
+        '<div><strong>Key 1 Năm:</strong> <code>' + k1y + '</code></div>' +
+        '<div style="margin-top:6px"><strong>Key Vĩnh Viễn:</strong> <code>' + klt + '</code></div>' +
+      '</div>'
+    );
+    document.getElementById("btnToggleAdminPro").onclick = () => {
+      state.adminForcePro = !state.adminForcePro;
+      saveJSON("lvn_admin_pro", state.adminForcePro);
+      closeModal();
+      renderCurrentTab();
+      showToast(state.adminForcePro ? "Đã bật chế độ Pro (Admin)." : "Đã tắt chế độ Pro (Admin).");
+    };
+    document.getElementById("btnGenKeys").onclick = () => {
+      const id = (document.getElementById("adminDevInput").value || "").trim().toUpperCase();
+      if (!id) return showToast("Nhập mã thiết bị trước.");
+      const a = computeKeySignature(id, "1Y"), b = computeKeySignature(id, "LT");
+      document.getElementById("adminKeyOut").innerHTML =
+        '<div><strong>Key 1 Năm:</strong> <code>' + a + '</code></div>' +
+        '<div style="margin-top:6px"><strong>Key Vĩnh Viễn:</strong> <code>' + b + '</code></div>';
+    };
+  }
+
+  // APK BRIDGE MODAL
+  function openApkBridgeModal() {
+    const code = 'webView.addJavascriptInterface(new Object() {\n' +
+      '  @JavascriptInterface\n' +
+      '  public String getDeviceId() {\n' +
+      '    return Settings.Secure.getString(\n' +
+      '      getContentResolver(), Settings.Secure.ANDROID_ID);\n' +
+      '  }\n' +
+      '  @JavascriptInterface\n' +
+      '  public void pinWidget(String widgetId) {\n' +
+      '    // Gọi AppWidgetManager.requestPinAppWidget(...)\n' +
+      '  }\n' +
+      '}, "Android");';
+    openModal("🛠️ Gắn Android ID & Widget Bridge cho APK",
+      '<div style="font-size:12.5px;color:#374151">Chép đoạn mã Java bên dưới vào <code>MainActivity.java</code> khi đóng gói ứng dụng Android WebView (có sẵn đầy đủ trong thư mục <code>android_bridge/</code> của file ZIP):</div>' +
+      '<div class="code-box">' + code.replace(new RegExp("<", "g"), "&lt;") + '</div>' +
+      '<button class="btn-primary" id="btnCopyBridge" style="width:100%">📋 Copy đoạn mã Bridge</button>'
+    );
+    document.getElementById("btnCopyBridge").onclick = () => copyText(code, "mã Android Bridge");
+  }
+
+  // WIDGET MODAL
+  function openWidgetModal(id) {
+    const wg = WIDGET_CATALOG.find(x => x.id === id);
+    if (!wg) return;
+    openModal("📱 Xem trước Widget • " + wg.name,
+      buildWidgetPreviewHTML(wg) +
+      '<div style="font-size:12px;color:#475569;margin:10px 0">Kích thước đề xuất: <strong>' + wg.size + '</strong> • Tự động đồng bộ trạm thời tiết và Âm lịch hôm nay.</div>' +
+      '<button class="btn-primary" id="btnPinWidgetNow" style="width:100%">➕ Thêm Widget ra màn hình chính</button>'
+    );
+    document.getElementById("btnPinWidgetNow").onclick = () => {
+      if (!state.pinnedWidgets.includes(wg.id)) {
+        state.pinnedWidgets.push(wg.id);
+        saveJSON("lvn_widgets", state.pinnedWidgets);
+      }
+      if (window.Android && typeof window.Android.pinWidget === "function") {
+        try { window.Android.pinWidget(wg.id); } catch (e) {}
+        showToast("Đã gửi yêu cầu ghim Widget " + wg.name + " ra màn hình chính!");
+      } else {
+        showToast("Đã lưu vào Widget đang dùng. Khi cài bản APK, bấm nút này sẽ ghim thẳng ra màn hình chính!");
+      }
+      closeModal();
+      renderCurrentTab();
+    };
+  }
+
+  // SCENE GALLERY MODAL
+  function openSceneGallery() {
+    if (!isPro()) {
+      openModal("🔒 Thư viện 31 cảnh sông nước", buildLockHTML("Thư viện 31 cảnh sông nước Miền Tây"));
+      bindGlobalActions();
+      return;
+    }
+    openModal("🖼️ Chọn cảnh nền sông nước Miền Tây (31 cảnh)",
+      '<button class="btn-outline" id="btnAutoScene" style="width:100%;margin-bottom:10px">🔄 Tự động đổi cảnh theo ngày trong tháng</button>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
+        SCENES_31.map((sc, i) =>
+          '<button class="widget-tile" data-pick-scene="' + i + '" style="background:' + sc.grad + ';color:#fff;border:none;min-height:66px">' +
+            '<div style="font-size:12px;font-weight:800">' + (i + 1) + '. ' + sc.name + '</div>' +
+          '</button>'
+        ).join("") +
+      '</div>'
+    );
+    document.getElementById("btnAutoScene").onclick = () => {
+      state.sceneIndex = null; saveJSON("lvn_scene", null);
+      closeModal(); renderCurrentTab(); showToast("Đã bật tự động đổi 31 cảnh theo ngày.");
+    };
+    document.querySelectorAll("[data-pick-scene]").forEach(b => {
+      b.onclick = () => {
+        state.sceneIndex = Number(b.getAttribute("data-pick-scene"));
+        saveJSON("lvn_scene", state.sceneIndex);
+        closeModal(); renderCurrentTab(); showToast("Đã đổi ảnh nền: " + SCENES_31[state.sceneIndex].name);
+      };
+    });
+  }
+
+  // DAY DETAIL MODAL
+  function openDayDetailModal() {
+    const info = getDayInfo(state.selectedDate);
+    openModal("📅 Chi tiết ngày " + info.dd + "/" + info.mm + "/" + info.yy,
+      '<div class="alert-box alert-green"><strong>' + info.weekday + ', ' + info.dd + '/' + info.mm + '/' + info.yy + '</strong><br>' +
+      'Âm lịch: <strong>' + info.lunar.day + '/' + info.lunar.month + '/' + info.lunar.year + '</strong> (Năm ' + info.yearCC + ')</div>' +
+      '<div class="metric-grid-2">' +
+        '<div class="metric-box"><div class="metric-lbl">Can Chi Ngày</div><div class="metric-val">' + info.dayCC + '</div></div>' +
+        '<div class="metric-box"><div class="metric-lbl">Thần Sát</div><div class="metric-val" style="font-size:13px">' + info.thanSat.name + '</div></div>' +
+        '<div class="metric-box"><div class="metric-lbl">Trực / Tiết Khí</div><div class="metric-val" style="font-size:13px">' + info.truc + ' • ' + info.tiet + '</div></div>' +
+        '<div class="metric-box"><div class="metric-lbl">Xung khắc</div><div class="metric-val" style="font-size:13px">Xung ' + info.xung + '</div></div>' +
+      '</div>' +
+      '<div style="font-size:12.5px;margin-top:6px"><strong>Giờ Hoàng Đạo:</strong> ' + info.gioHD.join(", ") + '<br>' +
+      '<strong>Nhị Thập Bát Tú:</strong> ' + info.sao + '<br>' +
+      '<strong>Hướng xuất hành:</strong> Hỷ Thần (' + info.hyThan + ') • Tài Thần (' + info.taiThan + ')</div>'
+    );
+  }
+
+  // EVENT BINDINGS
+  function bindGlobalActions() {
+    document.querySelectorAll("[data-goto-pro]").forEach(b => {
+      b.onclick = () => {
+        closeModal();
+        state.tab = "settings";
+        renderCurrentTab();
+        setTimeout(() => {
+          const el = document.getElementById("licenseSection");
+          if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 80);
+      };
+    });
+    document.querySelectorAll("[data-jump-date]").forEach(el => {
+      el.onclick = () => {
+        const p = el.getAttribute("data-jump-date").split("-").map(Number);
+        state.selectedDate = new Date(p[0], p[1] - 1, p[2]);
+        state.tab = "calendar";
+        renderCurrentTab();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      };
+    });
+  }
+
+  function bindCurrentTabEvents() {
+    bindGlobalActions();
+    const prevD = document.getElementById("btnPrevDay");
+    if (prevD) prevD.onclick = () => { state.selectedDate = new Date(state.selectedDate.getTime() - 86400000); renderCurrentTab(); };
+    const nextD = document.getElementById("btnNextDay");
+    if (nextD) nextD.onclick = () => { state.selectedDate = new Date(state.selectedDate.getTime() + 86400000); renderCurrentTab(); };
+    const pickM = document.getElementById("btnPickMonth");
+    if (pickM) pickM.onclick = () => { state.tab = "month"; renderCurrentTab(); };
+    const heroPlace = document.getElementById("btnHeroPlace");
+    if (heroPlace) heroPlace.onclick = openSceneGallery;
+    const heroWeather = document.getElementById("btnHeroWeather");
+    if (heroWeather) heroWeather.onclick = () => { state.openAcc.weather = true; renderCurrentTab(); };
+    const dayDet = document.getElementById("btnDayDetail");
+    if (dayDet) dayDet.onclick = openDayDetailModal;
+    const refW = document.getElementById("btnRefreshWeather");
+    if (refW) refW.onclick = () => fetchLiveWeather(false);
+
+    document.querySelectorAll("[data-acc-toggle]").forEach(b => {
+      b.onclick = () => {
+        const k = b.getAttribute("data-acc-toggle");
+        state.openAcc[k] = !state.openAcc[k];
+        renderCurrentTab();
+      };
+    });
+    document.querySelectorAll("[data-agri-tab]").forEach(b => {
+      b.onclick = e => { e.stopPropagation(); state.agriTab = b.getAttribute("data-agri-tab"); renderCurrentTab(); };
+    });
+    document.querySelectorAll("[data-rice-filter]").forEach(b => {
+      b.onclick = e => { e.stopPropagation(); state.ricePestFilter = b.getAttribute("data-rice-filter"); renderCurrentTab(); };
+    });
+    document.querySelectorAll("[data-solar-kwp]").forEach(b => {
+      b.onclick = e => { e.stopPropagation(); state.solarKwp = Number(b.getAttribute("data-solar-kwp")); renderCurrentTab(); };
+    });
+
+    const pm = document.getElementById("btnPrevMonth");
+    if (pm) pm.onclick = () => { state.selectedDate = new Date(state.selectedDate.getFullYear(), state.selectedDate.getMonth() - 1, 1); renderCurrentTab(); };
+    const nm = document.getElementById("btnNextMonth");
+    if (nm) nm.onclick = () => { state.selectedDate = new Date(state.selectedDate.getFullYear(), state.selectedDate.getMonth() + 1, 1); renderCurrentTab(); };
+    document.querySelectorAll("[data-pick-day]").forEach(c => {
+      c.onclick = () => {
+        state.selectedDate = new Date(state.selectedDate.getFullYear(), state.selectedDate.getMonth(), Number(c.getAttribute("data-pick-day")));
+        state.tab = "calendar";
+        renderCurrentTab();
+      };
+    });
+    document.querySelectorAll("[data-mfilter]").forEach(b => {
+      b.onclick = () => {
+        const mf = b.getAttribute("data-mfilter");
+        if (mf !== "all" && !isPro()) {
+          showToast("Bộ lọc Ngày đẹp / Ngày xấu cần kích hoạt Bản Quyền Pro.");
+          return;
+        }
+        state.monthFilter = mf;
+        renderCurrentTab();
+      };
+    });
+
+    const btnLk = document.getElementById("btnDoLookup");
+    if (btnLk) btnLk.onclick = () => {
+      const v = document.getElementById("inpLookupDate").value;
+      if (v) { const p = v.split("-").map(Number); state.selectedDate = new Date(p[0], p[1] - 1, p[2]); renderCurrentTab(); }
+    };
+
+    const btnAddEv = document.getElementById("btnAddEvent");
+    if (btnAddEv) btnAddEv.onclick = () => {
+      const title = (document.getElementById("evTitle").value || "").trim();
+      const day = Number(document.getElementById("evDay").value);
+      const month = Number(document.getElementById("evMonth").value);
+      const lunar = document.getElementById("evType").value === "1";
+      if (!title || day < 1 || day > 31 || month < 1 || month > 12) return showToast("Nhập đầy đủ tên, ngày và tháng hợp lệ.");
+      state.customEvents.push({ id: "ev_" + Date.now(), title, day, month, lunar });
+      saveJSON("lvn_events", state.customEvents);
+      showToast("Đã thêm sự kiện: " + title);
+      renderCurrentTab();
+    };
+    document.querySelectorAll("[data-del-ev]").forEach(b => {
+      b.onclick = () => {
+        const id = b.getAttribute("data-del-ev");
+        state.customEvents = state.customEvents.filter(x => x.id !== id);
+        saveJSON("lvn_events", state.customEvents);
+        renderCurrentTab();
+      };
+    });
+
+    const logo = document.getElementById("secretAdminLogo");
+    if (logo) logo.onclick = () => {
+      state.logoTaps++;
+      if (state.logoTaps >= 4) { state.logoTaps = 0; openAdminModal(); }
+    };
+    const tSet = document.getElementById("btnTodaySet");
+    if (tSet) tSet.onclick = () => { state.selectedDate = new Date(); state.tab = "calendar"; renderCurrentTab(); };
+    const btnSaveId = document.getElementById("btnSaveRealId");
+    if (btnSaveId) btnSaveId.onclick = () => {
+      const v = (document.getElementById("inpRealDevId").value || "").trim().toUpperCase();
+      if (v.length < 5) return showToast("Số Serial / Android ID thật cần tối thiểu 5 ký tự.");
+      state.realDeviceId = v; state.deviceSource = "Nhập thủ công từ máy";
+      saveJSON("lvn_real_device_id", v); saveJSON("lvn_device_source", state.deviceSource);
+      showToast("Đã xác nhận Mã thiết bị thật: " + v);
+      renderCurrentTab();
+    };
+    const btnClearId = document.getElementById("btnClearDevId");
+    if (btnClearId) btnClearId.onclick = () => {
+      state.realDeviceId = ""; state.deviceSource = "";
+      saveJSON("lvn_real_device_id", ""); saveJSON("lvn_device_source", "");
+      renderCurrentTab();
+    };
+    const btnCopyId = document.getElementById("btnCopyDevId");
+    if (btnCopyId) btnCopyId.onclick = () => copyText(state.realDeviceId, "Mã thiết bị thật");
+    const btnBuyMsg = document.getElementById("btnCopyBuyMsg");
+    if (btnBuyMsg) btnBuyMsg.onclick = () => copyText("Chào Mr. Nghi, tôi muốn kích hoạt Key Pro Lịch Vạn Niên Miền Tây.\nThiết bị: " + getDeviceModelText() + "\nMã máy thật: " + state.realDeviceId, "tin nhắn mua Key");
+    const btnScan = document.getElementById("btnScanNative");
+    if (btnScan) btnScan.onclick = () => { syncNativeDeviceId(false); renderCurrentTab(); };
+    const btnApk = document.getElementById("btnApkBridge");
+    if (btnApk) btnApk.onclick = openApkBridgeModal;
+
+    const btnAct = document.getElementById("btnActivateKey");
+    if (btnAct) btnAct.onclick = () => {
+      if (!state.realDeviceId) return showToast("Vui lòng xác nhận Mã thiết bị thật trước khi nhập Key.");
+      const k = (document.getElementById("inpLicenseKey").value || "").trim().toUpperCase();
+      const valid1Y = computeKeySignature(state.realDeviceId, "1Y");
+      const validLT = computeKeySignature(state.realDeviceId, "LT");
+      if (k === valid1Y || k === validLT) {
+        state.license = { active: true, key: k, plan: k === validLT ? "Vĩnh viễn" : "1 Năm" };
+        saveJSON("lvn_license", state.license);
+        showToast("🎉 Kích hoạt Bản Quyền Pro thành công (" + state.license.plan + ")!");
+        renderCurrentTab();
+      } else {
+        showToast("Key Pro không khớp với Mã thiết bị thật hiện tại.");
+      }
+    };
+
+    const selSt = document.getElementById("selStation");
+    if (selSt) selSt.onchange = () => {
+      state.stationId = selSt.value;
+      saveJSON("lvn_station", state.stationId);
+      fetchLiveWeather(false);
+      renderCurrentTab();
+    };
+    document.querySelectorAll("[data-fs]").forEach(b => {
+      b.onclick = () => {
+        state.fontSize = b.getAttribute("data-fs");
+        saveJSON("lvn_font", state.fontSize);
+        applyFontScale();
+        renderCurrentTab();
+        showToast("Đã đổi cỡ chữ: " + (state.fontSize === "sm" ? "Nhỏ (88%)" : state.fontSize === "lg" ? "Lớn (116%)" : "Vừa (100%)"));
+      };
+    });
+    const btnSnd = document.getElementById("btnSoundToggle");
+    if (btnSnd) btnSnd.onclick = toggleStreamSound;
+    const btnSc = document.getElementById("btnSceneGallery");
+    if (btnSc) btnSc.onclick = openSceneGallery;
+
+    document.querySelectorAll("[data-widget-id]").forEach(b => {
+      b.onclick = () => openWidgetModal(b.getAttribute("data-widget-id"));
+    });
+    document.querySelectorAll("[data-unpin-widget]").forEach(b => {
+      b.onclick = () => {
+        const id = b.getAttribute("data-unpin-widget");
+        state.pinnedWidgets = state.pinnedWidgets.filter(x => x !== id);
+        saveJSON("lvn_widgets", state.pinnedWidgets);
+        showToast("Đã gỡ widget khỏi danh sách.");
+        renderCurrentTab();
+      };
+    });
+
+    const btnUpd = document.getElementById("btnCheckUpdate");
+    if (btnUpd) btnUpd.onclick = () => {
+      btnUpd.innerHTML = '<span class="spin">🔄</span> Đang kiểm tra...';
+      setTimeout(() => {
+        state.lastUpdateCheck = new Date().toLocaleString("vi-VN");
+        saveJSON("lvn_last_check", state.lastUpdateCheck);
+        fetchLiveWeather(true);
+        renderCurrentTab();
+        showToast("Bạn đang dùng phiên bản mới nhất " + APP_VERSION + "!");
+      }, 750);
+    };
+    const btnRel = document.getElementById("btnReloadStation");
+    if (btnRel) btnRel.onclick = () => fetchLiveWeather(false);
+    document.querySelectorAll("[data-cl-ver]").forEach(h => {
+      h.onclick = () => {
+        const v = h.getAttribute("data-cl-ver");
+        state.openChangelog[v] = !state.openChangelog[v];
+        renderCurrentTab();
+      };
+    });
+    const btnAllCL = document.getElementById("btnToggleAllCL");
+    if (btnAllCL) btnAllCL.onclick = () => {
+      const anyClosed = CHANGELOG.some(c => !state.openChangelog[c.ver]);
+      CHANGELOG.forEach(c => { state.openChangelog[c.ver] = anyClosed; });
+      renderCurrentTab();
+    };
+  }
+
+  function updateChrome() {
+    const pro = isPro();
+    document.getElementById("btnProTop").textContent = pro ? "✓ PRO" : "🔒 Miễn phí";
+    document.getElementById("lockLookup").style.display = pro ? "none" : "inline";
+    document.getElementById("lockEvents").style.display = pro ? "none" : "inline";
+    document.querySelectorAll(".nav-btn").forEach(b => {
+      b.classList.toggle("active", b.getAttribute("data-tab") === state.tab);
+    });
+  }
+
+  function renderCurrentTab() {
+    const root = document.getElementById("appRoot");
+    if (state.tab === "calendar") root.innerHTML = renderCalendarTab();
+    else if (state.tab === "month") root.innerHTML = renderMonthTab();
+    else if (state.tab === "lookup") root.innerHTML = renderLookupTab();
+    else if (state.tab === "events") root.innerHTML = renderEventsTab();
+    else root.innerHTML = renderSettingsTab();
+    updateChrome();
+    applyFontScale();
+    bindCurrentTabEvents();
+  }
+
+  // INIT
+  document.querySelectorAll(".nav-btn").forEach(b => {
+    b.onclick = () => { state.tab = b.getAttribute("data-tab"); renderCurrentTab(); window.scrollTo({ top: 0, behavior: "smooth" }); };
+  });
+  document.getElementById("btnTodayTop").onclick = () => { state.selectedDate = new Date(); state.tab = "calendar"; renderCurrentTab(); };
+  document.getElementById("btnProTop").onclick = () => { state.tab = "settings"; renderCurrentTab(); };
+  document.getElementById("modalClose").onclick = closeModal;
+  document.getElementById("modalBackdrop").onclick = e => { if (e.target.id === "modalBackdrop") closeModal(); };
+
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  }
+  syncNativeDeviceId(true);
+  applyFontScale();
+  renderCurrentTab();
+  fetchLiveWeather(true);
+})();
+</script>
+</body>
+</html>

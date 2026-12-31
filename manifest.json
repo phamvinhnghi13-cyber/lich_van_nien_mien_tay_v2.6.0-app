@@ -1,0 +1,12 @@
+{
+  "name": "Lịch Vạn Niên Miền Tây",
+  "short_name": "Lịch Miền Tây",
+  "version": "2.6.0",
+  "description": "Lịch Âm Dương, Thời Tiết, Thủy Triều, Nông Vụ ĐBSCL & Khảo sát Pin Mặt Trời Solar - Linh Kiện Pin Tháp Mười",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f4f7f2",
+  "theme_color": "#166534",
+  "orientation": "portrait",
+  "lang": "vi"
+}
